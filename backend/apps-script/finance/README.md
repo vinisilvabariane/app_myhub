@@ -1,4 +1,4 @@
-# Gerenciador financeiro simples — Google Apps Script
+# Finance — Google Apps Script
 
 Esta versão possui quatro áreas:
 

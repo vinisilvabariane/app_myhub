@@ -14,6 +14,8 @@ function doGet() {
 
 function setupApp() { getTasksSheet_(); getPeopleSheet_(); removeBlankDefaultSheet_(); }
 
+function getHubUrl() { return PropertiesService.getScriptProperties().getProperty('PERSONAL_ERP_HUB_URL') || ''; }
+
 function getAppData() {
   const tasks = readTasks_();
   const people = readPeople_();

@@ -47,6 +47,11 @@ function doGet() {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
+/** URL do Hub publicada. Defina em Propriedades do script como PERSONAL_ERP_HUB_URL. */
+function getHubUrl() {
+  return PropertiesService.getScriptProperties().getProperty('PERSONAL_ERP_HUB_URL') || '';
+}
+
 /**
  * Execute esta função manualmente uma vez para criar as abas e autorizar o acesso.
  */

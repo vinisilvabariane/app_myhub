@@ -1,4 +1,4 @@
-# Tarefas da Casa — Google Apps Script
+# Tasks — Google Apps Script
 
 Quadro para cuidar das tarefas pessoais e dividir as tarefas compartilhadas da casa. Cada tarefa possui tipo, responsável, prioridade, prazo e repetição. O app mantém as abas existentes e cria/atualiza somente `Tarefas` e `Pessoas` na planilha configurada.
 

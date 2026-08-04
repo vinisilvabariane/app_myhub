@@ -1,4 +1,4 @@
-# Meu Acervo — Google Apps Script
+# Library — Google Apps Script
 
 Aplicação web pessoal para registrar avaliações de filmes, séries, animes, livros e jogos. Os dados são armazenados na planilha Google definida em `Code.gs`; o app cria a aba `Avaliações` no primeiro uso, se ela ainda não existir.
 

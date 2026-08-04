@@ -7,10 +7,12 @@ const APP = {
 };
 
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
+  return HtmlService.createTemplateFromFile('Index').evaluate()
     .setTitle('Meu Acervo')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
+
+function getHubUrl() { return PropertiesService.getScriptProperties().getProperty('PERSONAL_ERP_HUB_URL') || ''; }
 
 function getAppData() {
   const entries = getEntries_();

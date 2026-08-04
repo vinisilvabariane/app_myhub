@@ -722,6 +722,9 @@
       .header .tab .bi { display: block; width: 19px; font-size: 17px; text-align: center; }
       .header .tab:hover { background: rgba(255, 255, 255, .07); color: #fff; }
       .header .tab.active { background: #f5faf7; color: var(--primary); box-shadow: 0 3px 10px rgba(0, 0, 0, .12); }
+      .hub-link { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 11px 12px; border: 1px solid rgba(204, 233, 219, .2); border-radius: 9px; color: #e7f5ef; text-decoration: none; font-size: 14px; font-weight: 750; }
+      .hub-link:hover { border-color: #74bb90; background: rgba(255, 255, 255, .08); color: #fff; }
+      .hub-link .hub-arrow { margin-left: auto; font-size: 13px; }
     }
     .analytics-heading { align-items: flex-end; }
     .projection-control { display: grid; gap: 5px; min-width: 150px; color: var(--muted); font-size: 12px; font-weight: 750; }
@@ -763,6 +766,7 @@
       <button class="tab" data-view="reserves"><i class="bi bi-piggy-bank-fill" aria-hidden="true"></i><span>Reservas</span></button>
       <button class="tab" data-view="analytics"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i><span>Análises</span></button>
       </nav>
+      <a class="hub-link" href="<?= getHubUrl() || '#' ?>" aria-label="Abrir Meu Hub"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span>Meu Hub</span><i class="bi bi-arrow-up-right hub-arrow" aria-hidden="true"></i></a>
     </header>
 
     <main>
