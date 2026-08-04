@@ -1,0 +1,4 @@
+interface:
+  display_name: "Apps Script Web Apps"
+  short_description: "Crie web apps Apps Script com Sheets"
+  default_prompt: "Use $build-appscript-webapps para criar uma aplicação web no Google Apps Script."

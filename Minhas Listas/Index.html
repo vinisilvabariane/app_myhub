@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --ink:#162033; --paper:#f5f4ef; --panel:#fffefa; --line:#d9d9d1; --violet:#6258d7; --coral:#ed795b; --muted:#697183; --shadow:0 18px 45px rgba(22,32,51,.08); }
+    * { box-sizing:border-box } body { margin:0; background:var(--paper); color:var(--ink); font-family:Manrope,sans-serif; }
+    header { padding:44px max(24px,calc((100vw - 1160px)/2)); background:var(--ink); color:#fff; position:relative; overflow:hidden; }
+    header:after { content:'★'; position:absolute; right:8%; top:-42px; color:var(--coral); font-size:220px; opacity:.18; transform:rotate(15deg); }
+    .eyebrow { color:#bdb9ff; text-transform:uppercase; letter-spacing:.14em; font:500 11px 'DM Mono'; }
+    h1 { position:relative; margin:8px 0 6px; font:700 clamp(38px,6vw,64px) Fraunces,serif; letter-spacing:-.055em; }
+    header p { position:relative; margin:0; color:#d6d9e0; max-width:540px; }
+    main { max-width:1160px; margin:0 auto; padding:28px 24px 64px; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:-20px; position:relative; }
+    .stat { background:var(--panel); border:1px solid var(--line); padding:16px 18px; box-shadow:var(--shadow); }
+    .stat span { display:block; font:500 10px 'DM Mono'; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; } .stat strong { display:block; font:700 28px Fraunces; margin-top:4px; }
+    .workspace { display:grid; grid-template-columns:330px 1fr; gap:24px; margin-top:28px; align-items:start; }
+    .form-card,.list-card { background:var(--panel); border:1px solid var(--line); box-shadow:var(--shadow); }
+    .form-card { padding:22px; position:sticky; top:18px; } .list-card { min-height:440px; }
+    h2 { margin:0 0 18px; font:700 24px Fraunces; letter-spacing:-.035em; } label { display:block; margin:13px 0 5px; font-size:12px; font-weight:800; }
+    input,select,textarea { width:100%; border:1px solid #c8cbd2; border-radius:5px; padding:10px 11px; font:14px Manrope; color:var(--ink); background:#fff; } textarea { min-height:76px; resize:vertical; }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; } button { cursor:pointer; border:0; font:800 12px Manrope; transition:.18s transform,.18s background; }
+    .save { width:100%; margin-top:18px; padding:12px; background:var(--violet); color:white; border-radius:5px; } button:hover { transform:translateY(-1px) } .save:hover { background:#5046c4; }
+    .list-head { padding:20px 22px; display:flex; gap:12px; align-items:center; border-bottom:1px solid var(--line); } .list-head h2 { margin:0; flex:1; } .list-head input { max-width:250px; }
+    .filters { padding:12px 22px; display:flex; gap:7px; border-bottom:1px solid var(--line); overflow:auto; } .filter { padding:6px 10px; background:#ecece7; color:#5c6370; border-radius:20px; white-space:nowrap; } .filter.active { background:var(--ink); color:white; }
+    .entries { padding:0 22px; } .entry { display:grid; grid-template-columns:48px 1fr auto; align-items:center; gap:14px; padding:17px 0; border-bottom:1px solid #e5e5df; } .entry:last-child { border-bottom:0; }
+    .badge { width:44px; height:44px; display:grid; place-items:center; color:#fff; font:700 20px Fraunces; border-radius:50%; } .Filme { background:#ed795b }.Série { background:#6258d7 }.Anime { background:#d94e87 }.Livro { background:#278377 }.Jogo { background:#d08c22 }
+    .entry-title { font-weight:800; font-size:15px; } .entry-meta { font:11px 'DM Mono'; color:var(--muted); margin-top:3px; } .comment { color:#596171; font-size:12px; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:390px; }
+    .score { font:700 22px Fraunces; text-align:right; } .score small { display:block; font:10px 'DM Mono'; color:var(--muted); } .actions { margin-top:5px; display:flex; justify-content:flex-end; gap:8px; } .delete,.edit { background:transparent; color:#858b96; font:500 10px 'DM Mono'; } .edit { color:var(--violet); }
+    .empty { padding:70px 24px; text-align:center; color:var(--muted); } .empty b { display:block; color:var(--ink); font:700 22px Fraunces; margin-bottom:7px; } #notice { position:fixed; bottom:20px; right:20px; background:var(--ink); color:white; padding:12px 16px; border-radius:5px; font-size:13px; box-shadow:var(--shadow); opacity:0; transform:translateY(12px); pointer-events:none; transition:.2s; } #notice.show { opacity:1; transform:none; }
+    @media(max-width:800px){ header{padding:32px 24px}.stats{grid-template-columns:repeat(2,1fr)}.workspace{grid-template-columns:1fr}.form-card{position:static}.list-head{align-items:stretch;flex-direction:column}.list-head input{max-width:none}.entry{grid-template-columns:42px 1fr auto}.entries{padding:0 16px}.comment{max-width:180px} }
+  </style>
+</head>
+<body>
+  <header><div class="eyebrow">arquivo pessoal de cultura</div><h1>Meu Acervo</h1><p>Guarde o que viveu, leu, assistiu e jogou. Uma memória afetiva, com notas que continuam fazendo sentido.</p></header>
+  <main>
+    <section class="stats"><div class="stat"><span>no acervo</span><strong id="total">—</strong></div><div class="stat"><span>nota média</span><strong id="average">—</strong></div><div class="stat"><span>concluídos</span><strong id="completed">—</strong></div><div class="stat"><span>favoritos 9+</span><strong id="favorites">—</strong></div></section>
+    <section class="workspace">
+      <form class="form-card" id="entryForm"><h2 id="formTitle">Nova avaliação</h2><input type="hidden" name="id"><label for="type">Tipo</label><select name="type" id="type"><option>Filme</option><option>Série</option><option>Anime</option><option>Livro</option><option>Jogo</option></select><label for="title">Título</label><input name="title" id="title" required placeholder="Ex.: A Viagem de Chihiro"><div class="two"><div><label for="rating">Nota (0–10)</label><input name="rating" id="rating" type="number" min="0" max="10" step="0.5" value="8"></div><div><label for="year">Ano</label><input name="year" id="year" type="number" min="0" max="9999" placeholder="2026"></div></div><label for="status">Status</label><select name="status" id="status"><option>Concluído</option><option>Em andamento</option><option>Quero conhecer</option><option>Abandonei</option></select><label for="tags">Tags</label><input name="tags" id="tags" placeholder="fantasia, conforto"><label for="comment">Seu comentário</label><textarea name="comment" id="comment" placeholder="O que ficou com você?"></textarea><button class="save" type="submit">Salvar avaliação</button></form>
+      <section class="list-card"><div class="list-head"><h2>Suas escolhas</h2><input id="search" placeholder="Buscar título ou tag"></div><div class="filters" id="filters"><button class="filter active" data-type="Todos">Todos</button><button class="filter" data-type="Filme">Filmes</button><button class="filter" data-type="Série">Séries</button><button class="filter" data-type="Anime">Animes</button><button class="filter" data-type="Livro">Livros</button><button class="filter" data-type="Jogo">Jogos</button></div><div id="entries" class="entries"></div></section>
+    </section>
+  </main><div id="notice"></div>
+  <script>
+    let entries = [], selectedType = 'Todos'; const form = document.getElementById('entryForm');
+    const initials = {Filme:'F',Série:'S',Anime:'A',Livro:'L',Jogo:'J'};
+    google.script.run.withSuccessHandler(renderData).withFailureHandler(showError).getAppData();
+    form.addEventListener('submit', event => { event.preventDefault(); const data = Object.fromEntries(new FormData(form)); const button = form.querySelector('.save'); button.disabled=true; button.textContent='Salvando…'; google.script.run.withSuccessHandler(data => { renderData(data); resetForm(); toast('Avaliação salva.'); button.disabled=false; button.textContent='Salvar avaliação'; }).withFailureHandler(error => { showError(error); button.disabled=false; button.textContent='Salvar avaliação'; }).saveEntry(data); });
+    document.getElementById('search').addEventListener('input', renderEntries);
+    document.getElementById('filters').addEventListener('click', e => { if(!e.target.matches('.filter')) return; selectedType=e.target.dataset.type; document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b===e.target)); renderEntries(); });
+    function renderData(data){ entries=data.entries; Object.entries(data.stats).forEach(([key,value])=>document.getElementById(key).textContent=value); renderEntries(); }
+    function renderEntries(){ const term=document.getElementById('search').value.toLowerCase(); const filtered=entries.filter(e=>(selectedType==='Todos'||e.type===selectedType)&&`${e.title} ${e.tags}`.toLowerCase().includes(term)); const area=document.getElementById('entries'); if(!filtered.length){ area.innerHTML='<div class="empty"><b>Seu acervo começa aqui.</b>Registre uma obra para criar sua primeira lembrança.</div>'; return; } area.innerHTML=filtered.map(e=>`<article class="entry"><div class="badge ${e.type}">${initials[e.type]}</div><div><div class="entry-title">${escapeHtml(e.title)}</div><div class="entry-meta">${escapeHtml(e.type)} · ${escapeHtml(e.status)}${e.year ? ' · '+escapeHtml(e.year):''}${e.tags ? ' · '+escapeHtml(e.tags):''}</div>${e.comment?`<div class="comment">${escapeHtml(e.comment)}</div>`:''}</div><div><div class="score">${Number(e.rating).toFixed(1)}<small>/ 10</small></div><div class="actions"><button class="edit" onclick="editEntry('${e.id}')">editar</button><button class="delete" onclick="removeEntry('${e.id}')">remover</button></div></div></article>`).join(''); }
+    function removeEntry(id){ if(!confirm('Remover esta avaliação?')) return; google.script.run.withSuccessHandler(data=>{renderData(data);toast('Avaliação removida.');}).withFailureHandler(showError).deleteEntry(id); }
+    function editEntry(id){ const e=entries.find(item=>item.id===id); Object.entries(e).forEach(([k,v])=>{if(form.elements[k])form.elements[k].value=v}); document.getElementById('formTitle').textContent='Editar avaliação'; form.scrollIntoView({behavior:'smooth'}); }
+    function resetForm(){ form.reset(); form.elements.id.value=''; form.elements.rating.value=8; document.getElementById('formTitle').textContent='Nova avaliação'; }
+    function escapeHtml(value){ return String(value||'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c])); }
+    function toast(message){ const el=document.getElementById('notice');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600); } function showError(error){ toast(error.message||'Não foi possível concluir a ação.'); }
+  </script>
+</body>
+</html>
