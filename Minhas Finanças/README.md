@@ -7,6 +7,14 @@ Esta versão possui quatro áreas:
 - Despesas únicas ou recorrentes mensalmente;
 - Reservas com categoria, meta, saldo e histórico de entradas/retiradas.
 
+## Filtro de período e saldo
+
+Na página **Análises**, escolha o mês inicial e filtre por **Um mês**, **3 meses**, **6 meses**, **1 ano** ou por um **Período personalizado**. Ganhos, despesas, listas e saldo são recalculados de acordo com o intervalo selecionado.
+
+## Aportes mensais e projeções
+
+Cada reserva pode ter um **aporte mensal recorrente**. Ele é descontado do saldo disponível após ganhos e despesas somente quando houver valor suficiente para cobrir o aporte inteiro; caso contrário, não há aporte naquele mês. Os aportes são projeções, portanto não criam movimentações reais no histórico da reserva. A página **Análises** mostra o fluxo mensal, o saldo livre e a evolução do total das reservas; selecione **1 mês** para visualizar somente o mês escolhido.
+
 ## Instalação
 
 1. No projeto do Apps Script, substitua todo o conteúdo de `Code.gs` pelo arquivo novo.

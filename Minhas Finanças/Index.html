@@ -629,8 +629,13 @@
     .header .tab { min-width: 0; padding: 9px 13px; border-radius: 7px; font-size: 13px; }
     .header .tab::after { display: none; }
     .header .tab.active { background: #fff; box-shadow: 0 2px 6px rgba(16, 55, 49, .12); }
-    .nav-period { display: grid; justify-self: end; gap: 3px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
-    .nav-period .month-input { width: 158px; min-height: 38px; padding: 7px 9px; font-size: 13px; }
+    .analysis-period { display: grid; gap: 7px; min-width: 190px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    .analysis-period .month-input { width: 100%; min-height: 38px; padding: 7px 9px; font-size: 13px; }
+    .period-fields { display: grid; gap: 7px; }
+    .period-fields[hidden] { display: none; }
+    .analysis-period .period-mode { width: 100%; min-height: 38px; padding: 7px 9px; font-size: 13px; }
+    .analysis-period .period-date { width: 100%; min-height: 38px; padding: 7px 9px; font-size: 13px; }
+    .period-date-label { display: grid; gap: 3px; font-size: 9px; }
 
     .weekday-picker { display: flex; flex-wrap: wrap; gap: 7px; }
     .weekday-picker label { position: relative; margin: 0; cursor: pointer; }
@@ -654,7 +659,7 @@
     @media (max-width: 900px) and (min-width: 641px) {
       .header { grid-template-columns: auto 1fr auto; gap: 12px; }
       .header .tab { padding-right: 9px; padding-left: 9px; }
-      .nav-period .month-input { width: 132px; }
+      .analysis-period { min-width: 160px; }
     }
 
     @media (max-width: 640px) {
@@ -662,7 +667,8 @@
       .brand-mark { width: 38px; height: 38px; }
       .header .brand h1 { font-size: 18px; }
       .header .tabs { border: 0; border-radius: 0; background: rgba(255, 255, 255, .97); }
-      .nav-period { display: none; }
+      .analytics-heading { align-items: stretch; }
+      .analysis-period { width: 100%; }
     }
     /* Navegação lateral para telas de computador. */
     @media (min-width: 641px) {
@@ -716,24 +722,6 @@
       .header .tab .bi { display: block; width: 19px; font-size: 17px; text-align: center; }
       .header .tab:hover { background: rgba(255, 255, 255, .07); color: #fff; }
       .header .tab.active { background: #f5faf7; color: var(--primary); box-shadow: 0 3px 10px rgba(0, 0, 0, .12); }
-      .nav-period {
-        display: grid;
-        align-self: stretch;
-        justify-self: auto;
-        gap: 7px;
-        margin-top: auto;
-        padding: 14px 5px 3px;
-        color: #a9c5bb;
-      }
-      .nav-period .month-input {
-        width: 100%;
-        min-height: 42px;
-        border-color: rgba(202, 232, 218, .24);
-        background: rgba(255, 255, 255, .10);
-        color: #fff;
-        color-scheme: dark;
-      }
-      .nav-period .month-input:focus { border-color: #78bd92; }
     }
     .analytics-heading { align-items: flex-end; }
     .projection-control { display: grid; gap: 5px; min-width: 150px; color: var(--muted); font-size: 12px; font-weight: 750; }
@@ -747,6 +735,7 @@
     .chart-panel .panel-header h2 { font-size: 19px; }
     .chart-note { margin: 4px 0 0; color: var(--muted); font-size: 12px; font-family: "Aptos", "Segoe UI", sans-serif; font-weight: 500; letter-spacing: 0; }
     #projectionTotal { padding-top: 4px; font-size: 22px; white-space: nowrap; }
+    .analytics-context { margin: 7px 0 0; color: var(--primary); font-size: 13px; font-weight: 700; }
 
     @media (max-width: 760px) {
       .analytics-heading { align-items: stretch; }
@@ -774,25 +763,24 @@
       <button class="tab" data-view="reserves"><i class="bi bi-piggy-bank-fill" aria-hidden="true"></i><span>Reservas</span></button>
       <button class="tab" data-view="analytics"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i><span>Análises</span></button>
       </nav>
-      <label class="nav-period"><span>Período</span><input id="monthInput" class="month-input" type="month" aria-label="Mês selecionado"></label>
     </header>
 
     <main>
       <section id="view-overview" class="view active">
         <div class="summary-grid">
-          <article class="summary-card"><span>Ganhos do mês</span><strong id="summaryIncome" class="income">R$ 0,00</strong></article>
-          <article class="summary-card"><span>Despesas do mês</span><strong id="summaryExpense" class="expense">R$ 0,00</strong></article>
-          <article class="summary-card"><span>Saldo do mês</span><strong id="summaryBalance">R$ 0,00</strong></article>
+          <article class="summary-card"><span id="summaryIncomeLabel">Ganhos do mês</span><strong id="summaryIncome" class="income">R$ 0,00</strong></article>
+          <article class="summary-card"><span id="summaryExpenseLabel">Despesas do mês</span><strong id="summaryExpense" class="expense">R$ 0,00</strong></article>
+          <article class="summary-card"><span id="summaryBalanceLabel">Saldo do mês</span><strong id="summaryBalance">R$ 0,00</strong></article>
           <article class="summary-card"><span>Total nas reservas</span><strong id="summarySaved" class="saving">R$ 0,00</strong></article>
         </div>
 
         <div class="overview-grid">
           <article class="panel">
-            <div class="panel-header"><h2>Ganhos do mês</h2><button class="btn btn-income btn-small" onclick="openEntryModal('Receita')">+ Adicionar</button></div>
+            <div class="panel-header"><h2 id="overviewIncomeTitle">Ganhos do mês</h2><button class="btn btn-income btn-small" onclick="openEntryModal('Receita')">+ Adicionar</button></div>
             <div class="panel-body"><div id="overviewIncomeList" class="entry-list"></div></div>
           </article>
           <article class="panel">
-            <div class="panel-header"><h2>Despesas do mês</h2><button class="btn btn-expense btn-small" onclick="openEntryModal('Despesa')">+ Adicionar</button></div>
+            <div class="panel-header"><h2 id="overviewExpenseTitle">Despesas do mês</h2><button class="btn btn-expense btn-small" onclick="openEntryModal('Despesa')">+ Adicionar</button></div>
             <div class="panel-body"><div id="overviewExpenseList" class="entry-list"></div></div>
           </article>
         </div>
@@ -824,13 +812,29 @@
 
       <section id="view-analytics" class="view">
         <div class="section-header analytics-heading">
-          <div><h2>Análises</h2><p>Veja para onde o dinheiro vai e como o seu padrão atual se comporta no futuro.</p></div>
-          <label class="projection-control">Projetar por<select id="projectionMonths" class="field"><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">1 ano</option><option value="24">2 anos</option><option value="36">3 anos</option><option value="60">5 anos</option></select></label>
+          <div><h2>Análises</h2><p>Veja para onde o dinheiro vai e como o seu padrão atual se comporta no futuro.</p><p id="analyticsPeriodInfo" class="analytics-context"></p></div>
+          <div class="analysis-period">
+            <span>Filtro</span>
+            <select id="periodMode" class="period-mode" aria-label="Tipo de filtro">
+              <option value="range" data-months="1">Um mês</option>
+              <option value="range" data-months="3">3 meses</option>
+              <option value="range" data-months="6">6 meses</option>
+              <option value="range" data-months="12">1 ano</option>
+              <option value="custom">Período personalizado</option>
+            </select>
+            <div id="monthPeriodFields" class="period-fields"><input id="monthInput" class="month-input" type="month" aria-label="Mês selecionado"></div>
+            <div id="customPeriodFields" class="period-fields" hidden>
+              <label class="period-date-label">DE<input id="periodStart" class="period-date" type="date" aria-label="Data inicial"></label>
+              <label class="period-date-label">ATÉ<input id="periodEnd" class="period-date" type="date" aria-label="Data final"></label>
+            </div>
+          </div>
+          <label class="projection-control">Projetar por<select id="projectionMonths" class="field"><option value="1">1 mês</option><option value="3">3 meses</option><option value="6" selected>6 meses</option><option value="12">1 ano</option><option value="24">2 anos</option><option value="36">3 anos</option><option value="60">5 anos</option></select></label>
         </div>
         <div class="analytics-grid">
           <article class="panel chart-panel"><div class="panel-header"><h2>Despesas por categoria</h2></div><div class="chart-body"><canvas id="expenseCategoryChart" aria-label="Gráfico de despesas por categoria"></canvas></div></article>
-          <article class="panel chart-panel"><div class="panel-header"><h2>Ganhos x despesas</h2></div><div class="chart-body"><canvas id="cashflowChart" aria-label="Gráfico de ganhos e despesas projetados"></canvas></div></article>
-          <article class="panel chart-panel chart-panel-wide"><div class="panel-header"><div><h2>Acúmulo projetado</h2><p class="chart-note">Receitas menos despesas, seguindo os lançamentos cadastrados.</p></div><strong id="projectionTotal" class="saving"></strong></div><div class="chart-body chart-body-line"><canvas id="projectionChart" aria-label="Gráfico de acúmulo projetado"></canvas></div></article>
+          <article class="panel chart-panel"><div class="panel-header"><h2>Fluxo mensal</h2></div><div class="chart-body"><canvas id="cashflowChart" aria-label="Gráfico de ganhos, despesas e aportes projetados"></canvas></div></article>
+          <article class="panel chart-panel chart-panel-wide"><div class="panel-header"><div><h2>Saldo livre projetado</h2><p class="chart-note">O valor que sobra após despesas e aportes programados nas reservas.</p></div><strong id="projectionTotal" class="saving"></strong></div><div class="chart-body chart-body-line"><canvas id="projectionChart" aria-label="Gráfico de saldo livre projetado"></canvas></div></article>
+          <article class="panel chart-panel chart-panel-wide"><div class="panel-header"><div><h2>Acúmulo das reservas</h2><p class="chart-note">Mostra o total guardado se os aportes programados couberem no saldo de cada mês.</p></div><strong id="reserveProjectionTotal" class="saving"></strong></div><div class="chart-body chart-body-line"><canvas id="reserveProjectionChart" aria-label="Gráfico de acúmulo das reservas"></canvas></div></article>
         </div>
       </section>
     </main>
@@ -870,6 +874,7 @@
             <div class="form-group full"><label for="reserveName">Nome da reserva</label><input id="reserveName" class="field" required placeholder="Ex.: Viagem para o Chile"></div>
             <div class="form-group"><label for="reserveCategory">Categoria</label><input id="reserveCategory" class="field" list="reserveCategoryOptions" placeholder="Ex.: Viagem"><datalist id="reserveCategoryOptions"></datalist></div>
             <div class="form-group"><label for="reserveGoal">Meta (opcional)</label><input id="reserveGoal" class="field" type="number" min="0" step="0.01" placeholder="0,00"></div>
+            <div class="form-group"><label for="reserveMonthlyContribution">Aporte mensal recorrente</label><input id="reserveMonthlyContribution" class="field" type="number" min="0" step="0.01" placeholder="0,00"><span class="help">É descontado do saldo do mês e só entra por inteiro se houver valor disponível.</span></div>
             <div id="initialBalanceGroup" class="form-group"><label for="reserveInitialBalance">Quanto já tenho</label><input id="reserveInitialBalance" class="field" type="number" min="0" step="0.01" placeholder="0,00"></div>
             <div id="initialDateGroup" class="form-group"><label for="reserveInitialDate">Data do saldo inicial</label><input id="reserveInitialDate" class="field" type="date"></div>
           </div>
@@ -912,6 +917,7 @@
     const state = {
       data: null,
       selectedMonth: '',
+      selectedPeriod: null,
       activeView: 'overview',
       selectedReserveId: '',
       charts: {}
@@ -928,6 +934,12 @@
         state.selectedMonth = event.target.value;
         loadData();
       });
+      document.getElementById('periodMode').addEventListener('change', function () {
+        togglePeriodFields();
+        if (this.value !== 'custom') loadData();
+      });
+      document.getElementById('periodStart').addEventListener('change', loadCustomPeriod);
+      document.getElementById('periodEnd').addEventListener('change', loadCustomPeriod);
 
       document.getElementById('projectionMonths').addEventListener('change', renderAnalytics);
 
@@ -954,12 +966,60 @@
         .withSuccessHandler(function (data) {
           state.data = data;
           state.selectedMonth = data.month;
+          state.selectedPeriod = data.period;
           document.getElementById('monthInput').value = data.month;
+          setPeriodMode(data.period);
+          document.getElementById('periodStart').value = data.period.startDate;
+          document.getElementById('periodEnd').value = data.period.endDate;
+          togglePeriodFields();
           renderAll();
           setLoading(false);
         })
         .withFailureHandler(handleError)
-        .getAppData(state.selectedMonth);
+        .getAppData(getSelectedPeriod());
+    }
+
+    function getSelectedPeriod() {
+      const periodMode = document.getElementById('periodMode');
+      const mode = periodMode.value;
+      if (mode === 'custom') {
+        return { mode: mode, startDate: document.getElementById('periodStart').value, endDate: document.getElementById('periodEnd').value };
+      }
+      const selectedOption = periodMode.options[periodMode.selectedIndex];
+      return {
+        mode: 'range',
+        months: Number(selectedOption.dataset.months || 1),
+        month: state.selectedMonth || document.getElementById('monthInput').value
+      };
+    }
+
+    function togglePeriodFields() {
+      const isCustom = document.getElementById('periodMode').value === 'custom';
+      document.getElementById('monthPeriodFields').hidden = isCustom;
+      document.getElementById('customPeriodFields').hidden = !isCustom;
+    }
+
+    function setPeriodMode(period) {
+      const select = document.getElementById('periodMode');
+      if (period.mode === 'custom') {
+        select.value = 'custom';
+        return;
+      }
+
+      const months = period.mode === 'range' ? Number(period.months || 1) : 1;
+      Array.from(select.options).some(function (option, index) {
+        if (option.value === 'range' && Number(option.dataset.months) === months) {
+          select.selectedIndex = index;
+          return true;
+        }
+        return false;
+      });
+    }
+
+    function loadCustomPeriod() {
+      const start = document.getElementById('periodStart').value;
+      const end = document.getElementById('periodEnd').value;
+      if (start && end && start <= end) loadData();
     }
 
     function renderAll() {
@@ -977,6 +1037,13 @@
 
     function renderSummary() {
       const summary = state.data.summary;
+      const isMonth = state.data.period.mode === 'month' || state.data.period.months === 1;
+      const periodName = isMonth ? 'mês' : 'período';
+      setText('summaryIncomeLabel', 'Ganhos do ' + periodName);
+      setText('summaryExpenseLabel', 'Despesas do ' + periodName);
+      setText('summaryBalanceLabel', 'Saldo do ' + periodName + (summary.contributions > 0 ? ' após aportes' : ''));
+      setText('overviewIncomeTitle', 'Ganhos do ' + periodName);
+      setText('overviewExpenseTitle', 'Despesas do ' + periodName);
       setText('summaryIncome', money(summary.income));
       setText('summaryExpense', money(summary.expense));
       setText('summaryBalance', money(summary.balance));
@@ -988,7 +1055,8 @@
     function renderEntries(containerId, entries, type, compact) {
       const container = document.getElementById(containerId);
       if (!entries.length) {
-        container.innerHTML = '<div class="empty">Nenhum ' + (type === 'Receita' ? 'ganho' : 'gasto') + ' neste mês.</div>';
+        const periodName = (state.data.period.mode === 'month' || state.data.period.months === 1) ? 'neste mês' : 'neste período';
+        container.innerHTML = '<div class="empty">Nenhum ' + (type === 'Receita' ? 'ganho' : 'gasto') + ' ' + periodName + '.</div>';
         return;
       }
 
@@ -1037,6 +1105,7 @@
           '</div>' +
           '<div class="reserve-balance saving">' + money(reserve.balance) + '</div>' +
           '<div class="reserve-goal">' + goalText + '</div>' +
+          (reserve.monthlyContribution > 0 ? '<div class="reserve-goal">Aporte programado: ' + money(reserve.monthlyContribution) + '/mês</div>' : '') +
           (reserve.goal > 0 ? '<div class="progress"><span style="width:' + progress + '%"></span></div>' : '<div style="height:23px"></div>') +
           '<div class="reserve-actions">' +
             '<button class="btn btn-income btn-small" onclick="openMovementModal(\'' + escapeAttribute(reserve.id) + '\', \'Entrada\')">+ Adicionar</button>' +
@@ -1077,6 +1146,12 @@
       const analytics = state.data.analytics;
       const months = Number(document.getElementById('projectionMonths').value || 6);
       const projection = analytics.projection.slice(0, months);
+      const period = state.data.period;
+      const isMonth = period.mode === 'month' || period.months === 1;
+      const periodLabel = isMonth
+        ? 'Analisando ' + monthLabel(period.startDate.substring(0, 7)) + ' · saldo: ' + money(state.data.summary.balance)
+        : 'Analisando de ' + formatDate(period.startDate) + ' até ' + formatDate(period.endDate) + ' · saldo: ' + money(state.data.summary.balance);
+      document.getElementById('analyticsPeriodInfo').textContent = periodLabel + (state.data.summary.contributions > 0 ? ' · aportes aplicados: ' + money(state.data.summary.contributions) : '') + (analytics.scheduledMonthlyContributions > 0 ? ' · programado: ' + money(analytics.scheduledMonthlyContributions) + '/mês' : '');
       const palette = ['#14755d', '#276a9f', '#b4862a', '#8a5aa6', '#d06454', '#4d8b88', '#66798a'];
       const expenseData = analytics.expenseByCategory.length
         ? analytics.expenseByCategory
@@ -1098,7 +1173,8 @@
           labels: projection.map(function (item) { return monthLabel(item.month); }),
           datasets: [
             { label: 'Ganhos', data: projection.map(function (item) { return item.income; }), backgroundColor: '#14755d', borderRadius: 5 },
-            { label: 'Despesas', data: projection.map(function (item) { return item.expense; }), backgroundColor: '#d06454', borderRadius: 5 }
+            { label: 'Despesas', data: projection.map(function (item) { return item.expense; }), backgroundColor: '#d06454', borderRadius: 5 },
+            { label: 'Aportes', data: projection.map(function (item) { return item.contributions; }), backgroundColor: '#276a9f', borderRadius: 5 }
           ]
         },
         options: chartOptions({ scales: { x: { grid: { display: false } }, y: { ticks: { callback: currencyTick }, grid: { color: 'rgba(16, 63, 66, .08)' } } } })
@@ -1108,13 +1184,23 @@
         type: 'line',
         data: {
           labels: projection.map(function (item) { return monthLabel(item.month); }),
-          datasets: [{ label: 'Acúmulo previsto', data: projection.map(function (item) { return item.accumulated; }), borderColor: '#276a9f', backgroundColor: 'rgba(39, 106, 159, .14)', fill: true, tension: .34, pointRadius: 4, pointHoverRadius: 6, pointBackgroundColor: '#fff', pointBorderWidth: 3 }]
+          datasets: [{ label: 'Saldo livre acumulado', data: projection.map(function (item) { return item.accumulated; }), borderColor: '#276a9f', backgroundColor: 'rgba(39, 106, 159, .14)', fill: true, tension: .34, pointRadius: 4, pointHoverRadius: 6, pointBackgroundColor: '#fff', pointBorderWidth: 3 }]
         },
         options: chartOptions({ scales: { x: { grid: { display: false } }, y: { ticks: { callback: currencyTick }, grid: { color: 'rgba(16, 63, 66, .08)' } } } })
       });
 
       const last = projection[projection.length - 1];
       document.getElementById('projectionTotal').textContent = last ? money(last.accumulated) : money(0);
+
+      drawChart('reserveProjectionChart', {
+        type: 'line',
+        data: {
+          labels: projection.map(function (item) { return monthLabel(item.month); }),
+          datasets: [{ label: 'Total nas reservas', data: projection.map(function (item) { return item.reserveBalance; }), borderColor: '#14755d', backgroundColor: 'rgba(20, 117, 93, .12)', fill: true, tension: .34, pointRadius: 4, pointHoverRadius: 6, pointBackgroundColor: '#fff', pointBorderWidth: 3 }]
+        },
+        options: chartOptions({ scales: { x: { grid: { display: false } }, y: { ticks: { callback: currencyTick }, grid: { color: 'rgba(16, 63, 66, .08)' } } } })
+      });
+      document.getElementById('reserveProjectionTotal').textContent = last ? money(last.reserveBalance) : money(0);
     }
 
     function drawChart(id, config) {
@@ -1245,6 +1331,7 @@
       document.getElementById('reserveName').value = reserve ? reserve.name : '';
       document.getElementById('reserveCategory').value = reserve ? reserve.category : '';
       document.getElementById('reserveGoal').value = reserve && reserve.goal ? reserve.goal : '';
+      document.getElementById('reserveMonthlyContribution').value = reserve && reserve.monthlyContribution ? reserve.monthlyContribution : '';
       document.getElementById('reserveInitialBalance').value = '';
       document.getElementById('reserveInitialDate').value = getDefaultDate();
       document.getElementById('initialBalanceGroup').style.display = reserve ? 'none' : 'grid';
@@ -1267,6 +1354,7 @@
         name: document.getElementById('reserveName').value,
         category: document.getElementById('reserveCategory').value,
         goal: document.getElementById('reserveGoal').value,
+        monthlyContribution: document.getElementById('reserveMonthlyContribution').value,
         initialBalance: document.getElementById('reserveInitialBalance').value,
         initialDate: document.getElementById('reserveInitialDate').value
       };

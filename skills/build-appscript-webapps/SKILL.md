@@ -57,6 +57,9 @@ function deleteRecord(id) { /* delete by stable ID */ }
 ## Client: `Index.html`
 
 - Keep markup, scoped CSS, and browser JavaScript in `Index.html` unless the project already uses partials. Use `<base target="_top">` and a mobile viewport.
+- Build mobile-first by default. Use the current Bootstrap CDN CSS and bundle JavaScript for every new or substantially redesigned interface, using its grid, form controls, buttons, modal/offcanvas, toast, and responsive utilities where appropriate.
+- Add a concise custom CSS layer after Bootstrap to establish the app's own colors, typography, spacing, focus states, and visual hierarchy; do not ship an unstyled Bootstrap default.
+- Treat a narrow phone viewport as a primary layout: keep tap targets at least 44px where practical, avoid hover-only actions, allow filter rows to scroll horizontally, and use a modal, offcanvas, or dedicated mobile action for dense forms instead of squeezing a desktop sidebar onto the screen.
 - Keep one explicit `state` object for loaded data, selected filters, active view, modal state, and charts.
 - On `DOMContentLoaded`, bind events once, set defaults, and call `loadData()`.
 - Render from state through small focused functions (`renderSummary`, `renderList`, `renderFormOptions`). Escape untrusted text before inserting it into `innerHTML`; prefer DOM APIs when practical.

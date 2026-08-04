@@ -1,12 +1,20 @@
-# Minhas Tarefas — Google Apps Script
+# Tarefas da Casa — Google Apps Script
 
-Aplicação web pessoal para organizar tarefas com prioridade, prazo, conclusão e filtros. Os dados são salvos na aba `Tarefas` da planilha Google configurada no `Code.gs`. A aba é criada automaticamente, sem modificar as abas já existentes.
+Quadro para cuidar das tarefas pessoais e dividir as tarefas compartilhadas da casa. Cada tarefa possui tipo, responsável, prioridade, prazo e repetição. O app mantém as abas existentes e cria/atualiza somente `Tarefas` e `Pessoas` na planilha configurada.
 
-## Publicar
+Durante a configuração, a aba padrão vazia `Página1` é removida automaticamente. Se ela contiver qualquer conteúdo, o app a preserva.
 
-1. Abra [script.new](https://script.new) na conta que possui acesso de edição à planilha.
-2. Cole [Code.gs](Code.gs) no arquivo de script padrão.
-3. Crie um arquivo HTML chamado `Index` e cole [Index.html](Index.html).
-4. Clique em **Implantar → Nova implantação → App da Web**. Execute como você e escolha o acesso adequado. Autorize e abra a URL publicada.
+## Configuração e publicação
 
-Para trocar a planilha usada pelo app, substitua somente `spreadsheetId` no objeto `APP` em `Code.gs`.
+1. Abra [script.new](https://script.new) na conta com acesso de edição à planilha.
+2. Copie `Code.gs` e crie um arquivo HTML chamado `Index` com o conteúdo de `Index.html`.
+3. Salve e execute `setupApp` uma vez; autorize o acesso à planilha quando solicitado.
+4. Em **Implantar → Nova implantação → App da Web**, execute como você e defina quem pode acessar.
+
+Para alterar a planilha, troque apenas `spreadsheetId` no objeto `APP` de `Code.gs`. Depois de qualquer mudança, salve, execute `setupApp` se necessário e crie uma nova versão da implantação.
+
+## Como usar
+
+- Registre cada morador em **Pessoas da casa**; `Eu` já é criado automaticamente.
+- Use **Pessoal** para atividades individuais e **Casa** para ações que precisam de um responsável.
+- O filtro **Minha vez** mostra suas pendências; **Sem responsável** torna visível o que ainda precisa ser combinado.

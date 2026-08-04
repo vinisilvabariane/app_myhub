@@ -24,7 +24,8 @@ const FINANCE_CONFIG = Object.freeze({
     'Categoria',
     'Meta',
     'CriadoEm',
-    'AtualizadoEm'
+    'AtualizadoEm',
+    'AporteMensal'
   ],
   MOVEMENT_HEADERS: [
     'ID',
@@ -54,14 +55,15 @@ function setupFinanceApp() {
   return 'Estrutura financeira criada com sucesso.';
 }
 
-function getAppData(month) {
+function getAppData(period) {
   ensureFinanceStructure_();
 
-  const selectedMonth = isValidMonth_(month) ? month : getCurrentMonth_();
+  const selectedPeriod = normalizePeriod_(period);
+  const selectedMonth = selectedPeriod.startDate.substring(0, 7);
   const allEntries = readEntries_();
   const monthEntries = allEntries
     .reduce(function (occurrences, entry) {
-      return occurrences.concat(getOccurrencesForMonth_(entry, selectedMonth));
+      return occurrences.concat(getOccurrencesForPeriod_(entry, selectedPeriod.startDate, selectedPeriod.endDate));
     }, [])
     .sort(sortEntries_);
 
@@ -92,22 +94,30 @@ function getAppData(month) {
 
   const monthlyIncome = sumValues_(incomeEntries);
   const monthlyExpense = sumValues_(expenseEntries);
+  const scheduledContributions = calculateScheduledContributionsForPeriod_(
+    allEntries,
+    reserves,
+    selectedPeriod.startDate,
+    selectedPeriod.endDate
+  );
   const totalSaved = reserves.reduce(function (sum, reserve) {
     return sum + reserve.balance;
   }, 0);
 
   return {
     month: selectedMonth,
+    period: selectedPeriod,
     summary: {
       income: monthlyIncome,
       expense: monthlyExpense,
-      balance: monthlyIncome - monthlyExpense,
+      contributions: scheduledContributions,
+      balance: roundMoney_(monthlyIncome - monthlyExpense - scheduledContributions),
       saved: totalSaved
     },
     incomeEntries: incomeEntries,
     expenseEntries: expenseEntries,
     reserves: reserves,
-    analytics: buildAnalytics_(allEntries, incomeEntries, expenseEntries, selectedMonth),
+    analytics: buildAnalytics_(allEntries, incomeEntries, expenseEntries, selectedMonth, reserves),
     categories: {
       income: uniqueCategories_(allEntries, 'Receita'),
       expense: uniqueCategories_(allEntries, 'Despesa'),
@@ -116,8 +126,53 @@ function getAppData(month) {
   };
 }
 
-function buildAnalytics_(allEntries, incomeEntries, expenseEntries, selectedMonth) {
+function normalizePeriod_(period) {
+  // Mantém compatibilidade com a chamada antiga, que enviava apenas "AAAA-MM".
+  if (typeof period === 'string' && isValidMonth_(period)) {
+    return {
+      mode: 'month',
+      startDate: period + '-01',
+      endDate: getLastDateOfMonth_(period),
+      label: period
+    };
+  }
+
+  const value = period || {};
+  const month = isValidMonth_(value.month) ? value.month : getCurrentMonth_();
+
+  // Os intervalos prontos usam o mes escolhido como inicio.
+  if (value.mode === 'range') {
+    const months = [1, 3, 6, 12].indexOf(Number(value.months)) !== -1
+      ? Number(value.months)
+      : 1;
+    const lastMonth = addMonths_(month, months - 1);
+    return {
+      mode: 'range',
+      months: months,
+      startDate: month + '-01',
+      endDate: getLastDateOfMonth_(lastMonth),
+      label: month + ' / ' + months + ' meses'
+    };
+  }
+
+  const startDate = String(value.startDate || '').trim();
+  const endDate = String(value.endDate || '').trim();
+  if (value.mode === 'custom' && isValidIsoDate_(startDate) && isValidIsoDate_(endDate) && startDate <= endDate) {
+    return { mode: 'custom', startDate: startDate, endDate: endDate, label: startDate + ' a ' + endDate };
+  }
+
+  return { mode: 'month', startDate: month + '-01', endDate: getLastDateOfMonth_(month), label: month };
+}
+
+function getLastDateOfMonth_(month) {
+  const parts = month.split('-').map(Number);
+  const lastDay = new Date(parts[0], parts[1], 0).getDate();
+  return month + '-' + String(lastDay).padStart(2, '0');
+}
+
+function buildAnalytics_(allEntries, incomeEntries, expenseEntries, selectedMonth, reserves) {
   let accumulated = 0;
+  let totalReserveBalance = reserves.reduce(function (sum, reserve) { return sum + reserve.balance; }, 0);
   const projection = [];
 
   for (let offset = 0; offset < 60; offset += 1) {
@@ -128,14 +183,36 @@ function buildAnalytics_(allEntries, incomeEntries, expenseEntries, selectedMont
     const income = sumValues_(occurrences.filter(function (entry) { return entry.type === 'Receita'; }));
     const expense = sumValues_(occurrences.filter(function (entry) { return entry.type === 'Despesa'; }));
     const net = roundMoney_(income - expense);
-    accumulated = roundMoney_(accumulated + net);
-    projection.push({ month: month, income: income, expense: expense, net: net, accumulated: accumulated });
+    let available = Math.max(net, 0);
+    const contributions = reserves.reduce(function (sum, reserve) {
+      // O aporte programado so acontece por inteiro. Se o saldo livre do mes
+      // nao comportar o valor da reserva, nao registra aporte parcial.
+      const contribution = available >= reserve.monthlyContribution
+        ? reserve.monthlyContribution
+        : 0;
+      available = roundMoney_(available - contribution);
+      return roundMoney_(sum + contribution);
+    }, 0);
+    const netAfterContributions = roundMoney_(net - contributions);
+    accumulated = roundMoney_(accumulated + netAfterContributions);
+    totalReserveBalance = roundMoney_(totalReserveBalance + contributions);
+    projection.push({
+      month: month,
+      income: income,
+      expense: expense,
+      net: net,
+      contributions: contributions,
+      netAfterContributions: netAfterContributions,
+      accumulated: accumulated,
+      reserveBalance: totalReserveBalance
+    });
   }
 
   return {
     incomeByCategory: sumByCategory_(incomeEntries),
     expenseByCategory: sumByCategory_(expenseEntries),
-    projection: projection
+    projection: projection,
+    scheduledMonthlyContributions: roundMoney_(reserves.reduce(function (sum, reserve) { return sum + reserve.monthlyContribution; }, 0))
   };
 }
 
@@ -264,7 +341,8 @@ function saveReserve(payload) {
         reserve.category,
         reserve.goal,
         createdAt,
-        now
+        now,
+        reserve.monthlyContribution
       ]]);
     } else {
       reserve.id = Utilities.getUuid();
@@ -274,7 +352,8 @@ function saveReserve(payload) {
         reserve.category,
         reserve.goal,
         now,
-        now
+        now,
+        reserve.monthlyContribution
       ]);
     }
 
@@ -463,7 +542,7 @@ function formatEntriesSheet_(sheet) {
 
 function formatReservesSheet_(sheet) {
   formatHeader_(sheet, FINANCE_CONFIG.RESERVE_HEADERS.length);
-  const widths = [220, 220, 150, 120, 160, 160];
+  const widths = [220, 220, 150, 120, 160, 160, 130];
   widths.forEach(function (width, index) {
     sheet.setColumnWidth(index + 1, width);
   });
@@ -471,6 +550,7 @@ function formatReservesSheet_(sheet) {
   if (sheet.getMaxRows() > 1) {
     sheet.getRange(2, 4, sheet.getMaxRows() - 1, 1).setNumberFormat('R$ #,##0.00');
     sheet.getRange(2, 5, sheet.getMaxRows() - 1, 2).setNumberFormat('dd/MM/yyyy HH:mm:ss');
+    sheet.getRange(2, 7, sheet.getMaxRows() - 1, 1).setNumberFormat('R$ #,##0.00');
   }
 }
 
@@ -540,7 +620,8 @@ function readReserves_() {
         category: String(row[2]),
         goal: Number(row[3]) || 0,
         createdAt: formatDateTime_(row[4]),
-        updatedAt: formatDateTime_(row[5])
+        updatedAt: formatDateTime_(row[5]),
+        monthlyContribution: Number(row[6]) || 0
       };
     });
 }
@@ -637,6 +718,9 @@ function validateReserve_(payload) {
     ? 0
     : parseMoney_(payload.initialBalance);
   const initialDate = String(payload.initialDate || getToday_()).trim();
+  const monthlyContribution = payload.monthlyContribution === '' || payload.monthlyContribution === null || payload.monthlyContribution === undefined
+    ? 0
+    : parseMoney_(payload.monthlyContribution);
 
   if (!name) {
     throw new Error('Informe o nome da reserva.');
@@ -646,6 +730,9 @@ function validateReserve_(payload) {
   }
   if (initialBalance < 0) {
     throw new Error('O saldo inicial não pode ser negativo.');
+  }
+  if (monthlyContribution < 0) {
+    throw new Error('O aporte mensal não pode ser negativo.');
   }
   if (!isValidIsoDate_(initialDate)) {
     throw new Error('A data do saldo inicial é inválida.');
@@ -657,7 +744,8 @@ function validateReserve_(payload) {
     category: category,
     goal: goal,
     initialBalance: initialBalance,
-    initialDate: initialDate
+    initialDate: initialDate,
+    monthlyContribution: monthlyContribution
   };
 }
 
@@ -729,6 +817,45 @@ function getOccurrencesForMonth_(entry, month) {
     }
   }
   return occurrences;
+}
+
+function getOccurrencesForPeriod_(entry, startDate, endDate) {
+  const firstMonth = startDate.substring(0, 7);
+  const lastMonth = endDate.substring(0, 7);
+  const occurrences = [];
+
+  for (let month = firstMonth; month <= lastMonth; month = addMonths_(month, 1)) {
+    getOccurrencesForMonth_(entry, month).forEach(function (occurrence) {
+      if (occurrence.occurrenceDate >= startDate && occurrence.occurrenceDate <= endDate) {
+        occurrences.push(occurrence);
+      }
+    });
+  }
+  return occurrences;
+}
+
+function calculateScheduledContributionsForPeriod_(allEntries, reserves, startDate, endDate) {
+  let total = 0;
+  const firstMonth = startDate.substring(0, 7);
+  const lastMonth = endDate.substring(0, 7);
+
+  for (let month = firstMonth; month <= lastMonth; month = addMonths_(month, 1)) {
+    const monthStart = month === firstMonth ? startDate : month + '-01';
+    const monthEnd = month === lastMonth ? endDate : getLastDateOfMonth_(month);
+    const occurrences = allEntries.reduce(function (result, entry) {
+      return result.concat(getOccurrencesForPeriod_(entry, monthStart, monthEnd));
+    }, []);
+    let available = Math.max(sumValues_(occurrences.filter(function (entry) { return entry.type === 'Receita'; })) - sumValues_(occurrences.filter(function (entry) { return entry.type === 'Despesa'; })), 0);
+    reserves.forEach(function (reserve) {
+      // Mantem a mesma regra da projecao: nunca aplica apenas parte do aporte.
+      const contribution = available >= reserve.monthlyContribution
+        ? reserve.monthlyContribution
+        : 0;
+      available = roundMoney_(available - contribution);
+      total = roundMoney_(total + contribution);
+    });
+  }
+  return total;
 }
 
 function getWeekdayFromIso_(value) {
