@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "Node10",
+    "ignoreDeprecations": "6.0",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "outDir": "test-build",
+    "rootDir": "src"
+  },
+  "include": ["src/domain/**/*.ts", "src/lib/money.ts", "src/lib/dates.ts", "src/lib/csv.ts"],
+  "exclude": ["src/domain/validation.ts"]
+}

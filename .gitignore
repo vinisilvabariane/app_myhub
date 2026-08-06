@@ -1,0 +1,16 @@
+# Apps Script / clasp
+.clasp.json
+.clasprc.json
+
+# Editores e SO
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Backups e exportações locais
+*.bak
+*.orig
+*.csv

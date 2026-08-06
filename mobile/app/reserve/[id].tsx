@@ -1,0 +1,161 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useLocalSearchParams } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { Movement } from '../../src/db/schema';
+import { MovementSheet } from '../../src/components/MovementSheet';
+import { Empty, Header, Metric, SectionTitle, styles as ui } from '../../src/components/ui';
+import { normalizePeriod } from '../../src/domain/period';
+import { useAction } from '../../src/hooks/useAction';
+import { useFinanceView } from '../../src/hooks/useFinanceView';
+import { currentMonth, formatLongDate } from '../../src/lib/dates';
+import { formatMoney } from '../../src/lib/money';
+import { deleteMovement } from '../../src/repo/reserves';
+import { COLORS } from '../../src/theme';
+
+export default function ReserveDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const insets = useSafeAreaInsets();
+  const period = useMemo(() => normalizePeriod({ mode: 'month', month: currentMonth() }), []);
+  const { view, ready } = useFinanceView(period);
+  const { run } = useAction();
+  const [sheetOpen, setSheetOpen] = useState(false);
+
+  const reserve = view.reserves.find(item => item.id === id);
+
+  if (!reserve) {
+    return (
+      <View style={local.screen}>
+        {ready ? (
+          <Empty title="Reserva não encontrada" text="Ela pode ter sido excluída em outra tela." />
+        ) : null}
+      </View>
+    );
+  }
+
+  const confirmDelete = (movement: Movement) =>
+    Alert.alert(
+      'Excluir movimentação?',
+      `${movement.type} de ${formatMoney(movement.value)} em ${formatLongDate(movement.date)}.`,
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Excluir',
+          style: 'destructive',
+          onPress: () => void run(() => deleteMovement(movement.id))
+        }
+      ]
+    );
+
+  return (
+    <View style={local.screen}>
+      <FlatList
+        data={reserve.movements}
+        keyExtractor={item => item.id}
+        contentContainerStyle={[ui.page, { paddingBottom: 40 + insets.bottom }]}
+        ListHeaderComponent={
+          <View>
+            <Header
+              eyebrow={reserve.category}
+              title={reserve.name}
+              subtitle="Acompanhe cada entrada e retirada desta reserva."
+              actionLabel="Mover"
+              actionIcon="swap-vertical"
+              onAction={() => setSheetOpen(true)}
+            />
+
+            <View style={ui.metricsRow}>
+              <Metric label="saldo atual" value={formatMoney(reserve.balance)} color={COLORS.blue} />
+              {reserve.goal > 0 ? (
+                <Metric
+                  label="meta"
+                  value={formatMoney(reserve.goal)}
+                  hint={`${reserve.progress.toFixed(0)}% alcançado`}
+                />
+              ) : (
+                <Metric label="meta" value="—" hint="sem meta" />
+              )}
+            </View>
+
+            {reserve.monthlyContribution > 0 ? (
+              <Text style={local.note}>
+                Aporte programado de {formatMoney(reserve.monthlyContribution)} por mês. É projeção:
+                não cria movimentação aqui e só conta no mês em que o saldo livre cobre o valor
+                inteiro.
+              </Text>
+            ) : null}
+
+            <SectionTitle>Histórico</SectionTitle>
+          </View>
+        }
+        renderItem={({ item }) => <MovementRow movement={item} onDelete={() => confirmDelete(item)} />}
+        ListEmptyComponent={
+          <Empty
+            title="Sem movimentações"
+            text="Use Mover para adicionar ou retirar dinheiro desta reserva."
+          />
+        }
+      />
+
+      <MovementSheet
+        visible={sheetOpen}
+        reserveId={reserve.id}
+        reserveName={reserve.name}
+        balance={reserve.balance}
+        onClose={() => setSheetOpen(false)}
+      />
+    </View>
+  );
+}
+
+function MovementRow({ movement, onDelete }: { movement: Movement; onDelete: () => void }) {
+  const inflow = movement.type === 'Entrada';
+
+  return (
+    <View style={local.row}>
+      <View style={[local.mark, { backgroundColor: inflow ? '#dcece3' : '#f6dfdc' }]}>
+        <Ionicons
+          name={inflow ? 'arrow-down' : 'arrow-up'}
+          size={15}
+          color={inflow ? COLORS.leaf : COLORS.coral}
+        />
+      </View>
+      <View style={ui.headerText}>
+        <Text style={local.rowTitle}>{movement.notes || movement.type}</Text>
+        <Text style={local.rowMeta}>{formatLongDate(movement.date)}</Text>
+      </View>
+      <View style={local.rowEnd}>
+        <Text style={[local.rowValue, { color: inflow ? COLORS.leaf : COLORS.coral }]}>
+          {inflow ? '+ ' : '− '}
+          {formatMoney(movement.value)}
+        </Text>
+        <Pressable onPress={onDelete} hitSlop={12}>
+          <Text style={local.delete}>excluir</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+const local = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: COLORS.paper },
+  note: { color: COLORS.muted, fontSize: 11, lineHeight: 17, marginTop: 10 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 11,
+    padding: 14,
+    marginBottom: 9,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    borderRadius: 18,
+    backgroundColor: COLORS.card
+  },
+  mark: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  rowTitle: { fontWeight: '800', color: COLORS.ink, fontSize: 14 },
+  rowMeta: { fontSize: 11, color: COLORS.muted, marginTop: 3 },
+  rowEnd: { alignItems: 'flex-end' },
+  rowValue: { fontSize: 13, fontWeight: '900' },
+  delete: { fontSize: 10, color: COLORS.muted, marginTop: 6 }
+});
