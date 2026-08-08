@@ -8,7 +8,7 @@ import { ToastProvider } from '../src/components/Toast';
 import { getDatabaseError, initializeDatabase } from '../src/db/client';
 import { migrateDatabase } from '../src/db/migrate';
 import { ensureSelfPerson } from '../src/repo/tasks';
-import { COLORS, SERIF } from '../src/theme';
+import { COLORS, DISPLAY } from '../src/theme';
 
 /**
  * Portao de migracao: nada renderiza antes do schema estar aplicado, senao a primeira
@@ -71,12 +71,12 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ToastProvider>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <Stack
           screenOptions={{
             headerStyle: { backgroundColor: COLORS.paper },
-            headerTitleStyle: { fontWeight: '800', color: COLORS.ink },
-            headerTintColor: COLORS.pine,
+            headerTitleStyle: { fontWeight: '800', color: COLORS.ink, fontFamily: DISPLAY },
+            headerTintColor: COLORS.leaf,
             headerShadowVisible: false,
             headerBackButtonDisplayMode: 'minimal',
             contentStyle: { backgroundColor: COLORS.paper }
@@ -95,7 +95,7 @@ export default function RootLayout() {
 function PreparingData({ message }: { message: string }) {
   return (
     <View style={styles.center}>
-      <ActivityIndicator color={COLORS.pine} />
+      <ActivityIndicator color={COLORS.leaf} />
       <Text style={styles.text}>{message}</Text>
     </View>
   );
@@ -167,9 +167,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.paper
   },
   title: {
-    fontFamily: SERIF,
+    fontFamily: DISPLAY,
     fontSize: 24,
-    fontWeight: '700',
+    fontWeight: '800',
+    letterSpacing: -0.4,
     color: COLORS.ink,
     textAlign: 'center'
   },
@@ -178,11 +179,11 @@ const styles = StyleSheet.create({
   code: {
     fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
     fontSize: 13,
-    color: COLORS.pine,
+    color: COLORS.leaf,
     backgroundColor: COLORS.sand,
     paddingHorizontal: 10,
     paddingVertical: 7,
-    borderRadius: 6,
+    borderRadius: 8,
     overflow: 'hidden'
   },
   hint: { color: COLORS.muted, fontSize: 12, textAlign: 'center', lineHeight: 18, maxWidth: 460 }

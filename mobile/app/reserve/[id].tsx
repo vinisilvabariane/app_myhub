@@ -12,7 +12,7 @@ import { useFinanceView } from '../../src/hooks/useFinanceView';
 import { currentMonth, formatLongDate } from '../../src/lib/dates';
 import { formatMoney } from '../../src/lib/money';
 import { deleteMovement } from '../../src/repo/reserves';
-import { COLORS } from '../../src/theme';
+import { COLORS, RADIUS, SHADOW } from '../../src/theme';
 
 export default function ReserveDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -66,7 +66,7 @@ export default function ReserveDetailScreen() {
             />
 
             <View style={ui.metricsRow}>
-              <Metric label="saldo atual" value={formatMoney(reserve.balance)} color={COLORS.blue} />
+              <Metric label="saldo atual" value={formatMoney(reserve.balance)} color={COLORS.sky} />
               {reserve.goal > 0 ? (
                 <Metric
                   label="meta"
@@ -114,11 +114,11 @@ function MovementRow({ movement, onDelete }: { movement: Movement; onDelete: () 
 
   return (
     <View style={local.row}>
-      <View style={[local.mark, { backgroundColor: inflow ? '#dcece3' : '#f6dfdc' }]}>
+      <View style={[local.mark, { backgroundColor: inflow ? 'rgba(86,201,138,0.15)' : 'rgba(255,107,92,0.15)' }]}>
         <Ionicons
           name={inflow ? 'arrow-down' : 'arrow-up'}
-          size={15}
-          color={inflow ? COLORS.leaf : COLORS.coral}
+          size={16}
+          color={inflow ? COLORS.green : COLORS.coral}
         />
       </View>
       <View style={ui.headerText}>
@@ -126,7 +126,7 @@ function MovementRow({ movement, onDelete }: { movement: Movement; onDelete: () 
         <Text style={local.rowMeta}>{formatLongDate(movement.date)}</Text>
       </View>
       <View style={local.rowEnd}>
-        <Text style={[local.rowValue, { color: inflow ? COLORS.leaf : COLORS.coral }]}>
+        <Text style={[local.rowValue, { color: inflow ? COLORS.green : COLORS.coral }]}>
           {inflow ? '+ ' : '− '}
           {formatMoney(movement.value)}
         </Text>
@@ -140,22 +140,21 @@ function MovementRow({ movement, onDelete }: { movement: Movement; onDelete: () 
 
 const local = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.paper },
-  note: { color: COLORS.muted, fontSize: 11, lineHeight: 17, marginTop: 10 },
+  note: { color: COLORS.muted, fontSize: 12, lineHeight: 17, marginTop: 12 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 11,
+    gap: 12,
     padding: 14,
-    marginBottom: 9,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    borderRadius: 18,
-    backgroundColor: COLORS.card
+    marginBottom: 10,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.card,
+    ...SHADOW.card
   },
-  mark: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  rowTitle: { fontWeight: '800', color: COLORS.ink, fontSize: 14 },
-  rowMeta: { fontSize: 11, color: COLORS.muted, marginTop: 3 },
+  mark: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  rowTitle: { fontWeight: '700', color: COLORS.ink, fontSize: 15 },
+  rowMeta: { fontSize: 12, color: COLORS.muted, marginTop: 3 },
   rowEnd: { alignItems: 'flex-end' },
-  rowValue: { fontSize: 13, fontWeight: '900' },
-  delete: { fontSize: 10, color: COLORS.muted, marginTop: 6 }
+  rowValue: { fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  delete: { fontSize: 11, color: COLORS.muted, marginTop: 6 }
 });

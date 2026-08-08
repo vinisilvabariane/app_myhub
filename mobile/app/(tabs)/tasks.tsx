@@ -16,7 +16,7 @@ import { useAction } from '../../src/hooks/useAction';
 import { useTasksView } from '../../src/hooks/useTasksView';
 import { formatDateTime, formatRelativeDate } from '../../src/lib/dates';
 import { deleteTask, setTaskStatus } from '../../src/repo/tasks';
-import { COLORS, PRIORITY_TONES, SERIF } from '../../src/theme';
+import { COLORS, DISPLAY, PRIORITY_TONES, RADIUS, SHADOW } from '../../src/theme';
 
 const todayLabel = new Intl.DateTimeFormat('pt-BR', {
   weekday: 'long',
@@ -24,10 +24,10 @@ const todayLabel = new Intl.DateTimeFormat('pt-BR', {
   month: 'long'
 }).format(new Date());
 
-const COLUMN_TONES: Record<KanbanColumn['key'], { dot: string; surface: string; step: string }> = {
-  todo: { dot: COLORS.blue, surface: '#EDF2F7', step: '01' },
-  doing: { dot: COLORS.warmInk, surface: COLORS.warm, step: '02' },
-  done: { dot: COLORS.leaf, surface: COLORS.sand, step: '03' }
+const COLUMN_TONES: Record<KanbanColumn['key'], { dot: string; surface: string }> = {
+  todo: { dot: COLORS.sky, surface: COLORS.card },
+  doing: { dot: COLORS.warmInk, surface: COLORS.warm },
+  done: { dot: COLORS.green, surface: COLORS.sand }
 };
 
 export default function TasksScreen() {
@@ -67,14 +67,13 @@ export default function TasksScreen() {
           { paddingTop: Math.max(insets.top, 14), paddingBottom: 36 + insets.bottom }
         ]}
       >
-        <Text style={local.date}>{todayLabel}</Text>
         <View style={local.titleRow}>
           <View style={ui.headerText}>
-            <Text style={local.title}>Meu quadro</Text>
-            <Text style={local.subtitle}>Mova cada cartão conforme o trabalho avança.</Text>
+            <Text style={local.date}>{todayLabel}</Text>
+            <Text style={local.title}>Tarefas</Text>
           </View>
           <Pressable style={local.add} onPress={() => openTask(null)} accessibilityLabel="Nova tarefa">
-            <Ionicons name="add" size={24} color="#fff" />
+            <Ionicons name="add" size={24} color={COLORS.pine} />
           </Pressable>
         </View>
 
@@ -194,8 +193,7 @@ function KanbanLane({
             <Text style={local.laneHint}>{column.hint}</Text>
           </View>
         </View>
-        <View style={local.laneNumber}>
-          <Text style={local.laneStep}>{tone.step}</Text>
+        <View style={local.laneCountPill}>
           <Text style={local.laneCount}>{column.data.length}</Text>
         </View>
       </View>
@@ -283,7 +281,7 @@ function MoveButton({
 }) {
   return (
     <Pressable style={[local.moveButton, primary && local.movePrimary]} onPress={onPress} accessibilityRole="button">
-      <Ionicons name={icon} size={13} color={primary ? '#fff' : COLORS.pine} />
+      <Ionicons name={icon} size={13} color={primary ? COLORS.pine : COLORS.ink} />
       <Text style={[local.moveText, primary && local.moveTextPrimary]}>{label}</Text>
     </Pressable>
   );
@@ -321,7 +319,7 @@ function HistoryList({
           </View>
           {section.data.map(task => (
             <View key={task.id} style={local.historyRow}>
-              <View style={local.historyCheck}><Ionicons name="checkmark" size={16} color="#fff" /></View>
+              <View style={local.historyCheck}><Ionicons name="checkmark" size={16} color={COLORS.pine} /></View>
               <Pressable style={local.historyBody} onPress={() => onEdit(task)}>
                 <Text style={local.historyTitle}>{task.title}</Text>
                 <Text style={local.historyDate}>{formatDateTime(task.completedAt)}</Text>
@@ -368,69 +366,67 @@ function ViewTab({
 
 const local = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.paper },
-  date: { fontSize: 11, fontWeight: '900', letterSpacing: 0.8, color: COLORS.leaf, textTransform: 'uppercase' },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 5, marginBottom: 18 },
-  title: { fontFamily: SERIF, fontSize: 34, lineHeight: 39, fontWeight: '700', letterSpacing: -1.2, color: COLORS.ink },
-  subtitle: { color: COLORS.muted, fontSize: 13, lineHeight: 18, marginTop: 3 },
-  add: { width: 50, height: 50, borderRadius: 18, backgroundColor: COLORS.pine, alignItems: 'center', justifyContent: 'center' },
-  focusCard: { backgroundColor: COLORS.pine, borderRadius: 22, padding: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, gap: 12 },
+  date: { fontSize: 12, fontWeight: '600', color: COLORS.muted, textTransform: 'capitalize' },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 18 },
+  title: { fontFamily: DISPLAY, fontSize: 32, lineHeight: 37, fontWeight: '800', letterSpacing: -0.6, color: COLORS.ink, marginTop: 2 },
+  add: { width: 50, height: 50, borderRadius: 25, backgroundColor: COLORS.leaf, alignItems: 'center', justifyContent: 'center' },
+  focusCard: { backgroundColor: COLORS.card, borderRadius: RADIUS.lg, padding: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, gap: 12, ...SHADOW.card },
   focusLead: { flex: 1 },
-  focusLabel: { fontSize: 9, fontWeight: '900', letterSpacing: 1.2, color: COLORS.mint },
-  focusValue: { fontFamily: SERIF, fontSize: 22, lineHeight: 27, fontWeight: '700', color: '#fff', marginTop: 5 },
-  focusStats: { flexDirection: 'row', gap: 13 },
+  focusLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.4, color: COLORS.leaf },
+  focusValue: { fontFamily: DISPLAY, fontSize: 20, lineHeight: 25, fontWeight: '800', letterSpacing: -0.3, color: COLORS.ink, marginTop: 6 },
+  focusStats: { flexDirection: 'row', gap: 16 },
   miniStat: { alignItems: 'center' },
-  miniValue: { fontSize: 18, fontWeight: '900', color: '#fff', fontVariant: ['tabular-nums'] },
-  miniAlert: { color: COLORS.coralSoft },
-  miniLabel: { fontSize: 9, color: COLORS.mint, marginTop: 2 },
-  switcher: { flexDirection: 'row', backgroundColor: COLORS.sand, padding: 4, borderRadius: 15, marginBottom: 10 },
-  viewTab: { flex: 1, minHeight: 42, borderRadius: 12, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center' },
-  viewTabActive: { backgroundColor: COLORS.card },
-  viewTabText: { fontSize: 13, fontWeight: '800', color: COLORS.muted },
-  viewTabTextActive: { color: COLORS.pine },
-  search: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: COLORS.card, borderRadius: 15, paddingHorizontal: 14, borderWidth: 1, borderColor: COLORS.line },
-  searchInput: { flex: 1, color: COLORS.ink, fontSize: 14, paddingVertical: 0 },
-  boardBlock: { marginTop: 18, marginHorizontal: -18 },
-  boardCaption: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, marginBottom: 9 },
-  boardTitle: { fontSize: 10, fontWeight: '900', letterSpacing: 1.1, color: COLORS.ink },
+  miniValue: { fontSize: 20, fontWeight: '800', color: COLORS.ink, fontVariant: ['tabular-nums'] },
+  miniAlert: { color: COLORS.coral },
+  miniLabel: { fontSize: 10, color: COLORS.muted, marginTop: 3 },
+  switcher: { flexDirection: 'row', gap: 4, backgroundColor: COLORS.sand, borderRadius: RADIUS.md, padding: 4, marginBottom: 12 },
+  viewTab: { flex: 1, minHeight: 40, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', borderRadius: RADIUS.sm },
+  viewTabActive: { backgroundColor: COLORS.leaf },
+  viewTabText: { fontSize: 13, fontWeight: '700', color: COLORS.muted },
+  viewTabTextActive: { color: COLORS.pine, fontWeight: '800' },
+  search: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: COLORS.sand, borderRadius: RADIUS.md, paddingHorizontal: 14 },
+  searchInput: { flex: 1, color: COLORS.ink, fontSize: 15, paddingVertical: 0 },
+  boardBlock: { marginTop: 20, marginHorizontal: -18 },
+  boardCaption: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, marginBottom: 10 },
+  boardTitle: { fontFamily: DISPLAY, fontSize: 16, fontWeight: '800', letterSpacing: -0.2, color: COLORS.ink },
   swipeHint: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  swipeText: { color: COLORS.muted, fontSize: 10, fontWeight: '700' },
-  board: { paddingLeft: 18, paddingRight: 30, gap: 10, alignItems: 'flex-start' },
-  lane: { width: 294, borderRadius: 22, padding: 12, minHeight: 270 },
-  laneHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', padding: 3, marginBottom: 12 },
-  laneHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: 9 },
-  laneDot: { width: 9, height: 9, borderRadius: 5, marginTop: 5 },
-  laneTitle: { color: COLORS.ink, fontSize: 15, fontWeight: '900' },
-  laneHint: { color: COLORS.muted, fontSize: 10, marginTop: 2 },
-  laneNumber: { alignItems: 'flex-end' },
-  laneStep: { color: COLORS.lineStrong, fontSize: 9, fontWeight: '900', letterSpacing: 0.8 },
-  laneCount: { color: COLORS.ink, fontSize: 15, fontWeight: '900', marginTop: 1 },
-  laneEmpty: { minHeight: 174, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: COLORS.lineStrong, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
-  laneEmptyTitle: { color: COLORS.ink, fontSize: 13, fontWeight: '800', marginTop: 8 },
-  laneEmptyText: { color: COLORS.muted, fontSize: 10, lineHeight: 15, textAlign: 'center', marginTop: 3 },
-  card: { backgroundColor: COLORS.card, borderRadius: 17, padding: 13, marginBottom: 9, borderWidth: 1, borderColor: COLORS.line },
-  cardOverdue: { borderLeftWidth: 4, borderLeftColor: COLORS.coral },
-  cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 9 },
-  when: { flexShrink: 1, color: COLORS.muted, fontSize: 9, fontWeight: '800', textAlign: 'right' },
+  swipeText: { color: COLORS.muted, fontSize: 11, fontWeight: '600' },
+  board: { paddingLeft: 18, paddingRight: 30, gap: 12, alignItems: 'flex-start' },
+  lane: { width: 292, padding: 14, minHeight: 270, borderRadius: RADIUS.lg },
+  laneHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 2, marginBottom: 14 },
+  laneHeading: { flexDirection: 'row', alignItems: 'center', gap: 9, flex: 1 },
+  laneDot: { width: 10, height: 10, borderRadius: 5 },
+  laneTitle: { color: COLORS.ink, fontSize: 15, fontWeight: '800' },
+  laneHint: { color: COLORS.muted, fontSize: 11, marginTop: 1 },
+  laneCountPill: { minWidth: 26, height: 26, paddingHorizontal: 8, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
+  laneCount: { color: COLORS.ink, fontSize: 13, fontWeight: '800' },
+  laneEmpty: { minHeight: 174, borderRadius: RADIUS.md, borderWidth: 1, borderStyle: 'dashed', borderColor: COLORS.lineStrong, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
+  laneEmptyTitle: { color: COLORS.ink, fontSize: 13, fontWeight: '800', marginTop: 10 },
+  laneEmptyText: { color: COLORS.muted, fontSize: 11, lineHeight: 16, textAlign: 'center', marginTop: 4 },
+  card: { backgroundColor: COLORS.paper, borderRadius: RADIUS.md, padding: 14, marginBottom: 10 },
+  cardOverdue: { borderLeftWidth: 3, borderLeftColor: COLORS.coral },
+  cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 },
+  when: { flexShrink: 1, color: COLORS.muted, fontSize: 10, fontWeight: '700', textAlign: 'right' },
   whenOverdue: { color: COLORS.coral },
-  cardTitle: { color: COLORS.ink, fontSize: 15, fontWeight: '800', lineHeight: 20 },
+  cardTitle: { color: COLORS.ink, fontSize: 15, fontWeight: '700', lineHeight: 20 },
   doneTitle: { textDecorationLine: 'line-through', color: COLORS.muted },
-  cardDescription: { color: COLORS.muted, fontSize: 11, lineHeight: 16, marginTop: 4 },
-  recurrence: { color: COLORS.muted, fontSize: 9, fontWeight: '700', marginTop: 7 },
-  cardActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 7, borderTopWidth: 1, borderTopColor: COLORS.line, marginTop: 12, paddingTop: 10 },
-  moveButton: { minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 11, borderRadius: 10, backgroundColor: COLORS.sand },
-  movePrimary: { backgroundColor: COLORS.pine },
-  moveText: { color: COLORS.pine, fontSize: 10, fontWeight: '900' },
-  moveTextPrimary: { color: '#fff' },
-  moreDone: { color: COLORS.leaf, fontSize: 10, fontWeight: '800', textAlign: 'center', marginTop: 3, marginBottom: 4 },
-  history: { marginTop: 8 },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 18, marginBottom: 8 },
-  sectionTitle: { fontSize: 12, fontWeight: '900', letterSpacing: 1, color: COLORS.ink, textTransform: 'uppercase' },
-  sectionCount: { minWidth: 22, height: 22, borderRadius: 11, textAlign: 'center', textAlignVertical: 'center', color: COLORS.muted, backgroundColor: COLORS.sand, fontSize: 10, fontWeight: '900', overflow: 'hidden' },
-  historyRow: { flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: COLORS.card, borderRadius: 18, padding: 14, marginBottom: 9, borderWidth: 1, borderColor: COLORS.line },
-  historyCheck: { width: 28, height: 28, borderRadius: 10, backgroundColor: COLORS.leaf, alignItems: 'center', justifyContent: 'center' },
+  cardDescription: { color: COLORS.muted, fontSize: 12, lineHeight: 16, marginTop: 5 },
+  recurrence: { color: COLORS.muted, fontSize: 10, fontWeight: '600', marginTop: 8 },
+  cardActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, borderTopWidth: 1, borderTopColor: COLORS.line, marginTop: 12, paddingTop: 11 },
+  moveButton: { minHeight: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, paddingHorizontal: 13, borderRadius: RADIUS.pill, backgroundColor: COLORS.sand },
+  movePrimary: { backgroundColor: COLORS.leaf },
+  moveText: { color: COLORS.ink, fontSize: 11, fontWeight: '800' },
+  moveTextPrimary: { color: COLORS.pine },
+  moreDone: { color: COLORS.leaf, fontSize: 11, fontWeight: '700', textAlign: 'center', marginTop: 4, marginBottom: 4 },
+  history: { marginTop: 10 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 20, marginBottom: 10 },
+  sectionTitle: { fontFamily: DISPLAY, fontSize: 15, fontWeight: '800', letterSpacing: -0.2, color: COLORS.ink },
+  sectionCount: { minWidth: 24, height: 24, borderRadius: 12, textAlign: 'center', textAlignVertical: 'center', color: COLORS.muted, backgroundColor: COLORS.sand, fontSize: 11, fontWeight: '800', overflow: 'hidden' },
+  historyRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: COLORS.card, borderRadius: RADIUS.md, padding: 14, marginBottom: 10, ...SHADOW.card },
+  historyCheck: { width: 30, height: 30, borderRadius: 15, backgroundColor: COLORS.green, alignItems: 'center', justifyContent: 'center' },
   historyBody: { flex: 1 },
-  historyTitle: { color: COLORS.muted, fontSize: 14, fontWeight: '800', textDecorationLine: 'line-through' },
-  historyDate: { color: COLORS.muted, fontSize: 10, marginTop: 3 },
+  historyTitle: { color: COLORS.muted, fontSize: 14, fontWeight: '700', textDecorationLine: 'line-through' },
+  historyDate: { color: COLORS.muted, fontSize: 11, marginTop: 3 },
   reopenButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 7, paddingLeft: 7 },
-  reopen: { color: COLORS.leaf, fontSize: 10, fontWeight: '900' }
+  reopen: { color: COLORS.leaf, fontSize: 11, fontWeight: '800' }
 });

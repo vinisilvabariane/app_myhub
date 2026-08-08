@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   rankedHead: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
   rankedLabel: { flex: 1, fontSize: 12, fontWeight: '700', color: COLORS.ink },
   rankedValue: { fontSize: 12, color: COLORS.muted, fontVariant: ['tabular-nums'] },
-  rankedTrack: { height: 8, borderRadius: 4, backgroundColor: '#e7ebe7', overflow: 'hidden' },
+  rankedTrack: { height: 8, borderRadius: 4, backgroundColor: COLORS.sand, overflow: 'hidden' },
   rankedFill: { height: 8, borderRadius: 4 },
   empty: { fontSize: 12, color: COLORS.muted, lineHeight: 18 }
 });

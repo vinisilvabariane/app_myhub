@@ -14,7 +14,7 @@ import { useFinanceView } from '../../src/hooks/useFinanceView';
 import { currentMonth, formatShortDate, WEEKDAY_LABELS, parseWeekdays } from '../../src/lib/dates';
 import { formatMoney } from '../../src/lib/money';
 import { deleteEntry } from '../../src/repo/entries';
-import { COLORS } from '../../src/theme';
+import { COLORS, RADIUS, SHADOW } from '../../src/theme';
 
 export default function FinanceScreen() {
   const insets = useSafeAreaInsets();
@@ -94,14 +94,14 @@ export default function FinanceScreen() {
             <PeriodPicker selection={selection} period={period} onChange={setSelection} />
 
             <View style={ui.metricsRow}>
-              <Metric label="entradas" value={formatMoney(view.summary.income)} color={COLORS.leaf} />
+              <Metric label="entradas" value={formatMoney(view.summary.income)} color={COLORS.green} />
               <Metric label="saídas" value={formatMoney(view.summary.expense)} color={COLORS.coral} />
             </View>
             <View style={ui.metricsRow}>
               <Metric
                 label="aportes"
                 value={formatMoney(view.summary.contributions)}
-                color={COLORS.blue}
+                color={COLORS.sky}
                 hint="programados no período"
               />
               <Metric
@@ -115,22 +115,23 @@ export default function FinanceScreen() {
             <View style={local.links}>
               <Link href="/reserves" asChild>
                 <Pressable style={local.link}>
-                  <Ionicons name="save" size={16} color={COLORS.pine} />
+                  <View style={local.linkIcon}><Ionicons name="shield-checkmark-outline" size={18} color={COLORS.sky} /></View>
                   <View style={ui.headerText}>
                     <Text style={local.linkTitle}>Reservas</Text>
                     <Text style={local.linkMeta}>{formatMoney(view.summary.saved)} guardados</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={17} color={COLORS.leaf} />
+                  <Ionicons name="chevron-forward" size={18} color={COLORS.muted} />
                 </Pressable>
               </Link>
+              <View style={local.linkDivider} />
               <Link href="/analytics" asChild>
                 <Pressable style={local.link}>
-                  <Ionicons name="trending-up" size={16} color={COLORS.pine} />
+                  <View style={local.linkIcon}><Ionicons name="trending-up-outline" size={18} color={COLORS.leaf} /></View>
                   <View style={ui.headerText}>
                     <Text style={local.linkTitle}>Análises e projeção</Text>
                     <Text style={local.linkMeta}>Próximos 60 meses</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={17} color={COLORS.leaf} />
+                  <Ionicons name="chevron-forward" size={18} color={COLORS.muted} />
                 </Pressable>
               </Link>
             </View>
@@ -183,11 +184,11 @@ function OccurrenceRow({
 
   return (
     <Pressable style={local.row} onPress={() => onEdit(occurrence)}>
-      <View style={[local.mark, { backgroundColor: income ? '#dcece3' : '#f6dfdc' }]}>
+      <View style={[local.mark, { backgroundColor: income ? 'rgba(86,201,138,0.15)' : 'rgba(255,107,92,0.15)' }]}>
         <Ionicons
           name={income ? 'arrow-up' : 'arrow-down'}
-          size={15}
-          color={income ? COLORS.leaf : COLORS.coral}
+          size={16}
+          color={income ? COLORS.green : COLORS.coral}
         />
       </View>
 
@@ -206,7 +207,7 @@ function OccurrenceRow({
       </View>
 
       <View style={local.rowEnd}>
-        <Text style={[local.rowValue, { color: income ? COLORS.leaf : COLORS.coral }]}>
+        <Text style={[local.rowValue, { color: income ? COLORS.green : COLORS.coral }]}>
           {income ? '' : '− '}
           {formatMoney(occurrence.value)}
         </Text>
@@ -220,60 +221,55 @@ function OccurrenceRow({
 
 const local = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.paper },
-  actionRow: { flexDirection: 'row', gap: 9, marginBottom: 14 },
+  actionRow: { flexDirection: 'row', gap: 10, marginBottom: 16 },
   actionExpense: {
     flex: 1,
     minHeight: 50,
     flexDirection: 'row',
-    gap: 6,
+    gap: 7,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FBE7E3',
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: '#F2C9C2'
+    backgroundColor: COLORS.sand,
+    borderRadius: RADIUS.md
   },
   actionIncome: {
     flex: 1,
     minHeight: 50,
     flexDirection: 'row',
-    gap: 6,
+    gap: 7,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.leaf,
-    borderRadius: 15
+    backgroundColor: COLORS.green,
+    borderRadius: RADIUS.md
   },
-  actionText: { color: '#fff', fontWeight: '800', fontSize: 14 },
-  actionExpenseText: { color: COLORS.coral, fontWeight: '900', fontSize: 13 },
-  links: { gap: 9, marginTop: 14 },
+  actionText: { color: COLORS.pine, fontWeight: '800', fontSize: 14 },
+  actionExpenseText: { color: COLORS.coral, fontWeight: '800', fontSize: 14 },
+  links: { marginTop: 16, backgroundColor: COLORS.card, borderRadius: RADIUS.lg, overflow: 'hidden', ...SHADOW.card },
   link: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 11,
-    backgroundColor: COLORS.card,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    borderRadius: 14,
+    gap: 12,
     padding: 15
   },
-  linkTitle: { fontWeight: '800', color: COLORS.ink, fontSize: 14 },
-  linkMeta: { fontSize: 11, color: COLORS.muted, marginTop: 2 },
+  linkDivider: { height: 1, backgroundColor: COLORS.line, marginLeft: 62 },
+  linkIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: COLORS.sand, alignItems: 'center', justifyContent: 'center' },
+  linkTitle: { fontWeight: '700', color: COLORS.ink, fontSize: 15 },
+  linkMeta: { fontSize: 12, color: COLORS.muted, marginTop: 2 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 11,
+    gap: 12,
     padding: 14,
-    marginBottom: 9,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    borderRadius: 14,
-    backgroundColor: COLORS.card
+    marginBottom: 10,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.card,
+    ...SHADOW.card
   },
-  mark: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  rowTitle: { fontWeight: '800', color: COLORS.ink, fontSize: 14 },
-  rowMetaLine: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4, flexWrap: 'wrap' },
-  rowMeta: { fontSize: 11, color: COLORS.muted },
+  mark: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  rowTitle: { fontWeight: '700', color: COLORS.ink, fontSize: 15 },
+  rowMetaLine: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' },
+  rowMeta: { fontSize: 12, color: COLORS.muted },
   rowEnd: { alignItems: 'flex-end' },
-  rowValue: { fontSize: 13, fontWeight: '900' },
-  delete: { fontSize: 10, color: COLORS.muted, marginTop: 6 }
+  rowValue: { fontSize: 15, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  delete: { fontSize: 11, color: COLORS.muted, marginTop: 6 }
 });

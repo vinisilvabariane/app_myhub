@@ -15,7 +15,7 @@ import {
   importSheetCsv,
   SHEET_LABELS
 } from '../../src/repo/backup';
-import { COLORS } from '../../src/theme';
+import { COLORS, RADIUS, SHADOW } from '../../src/theme';
 
 const EXPORTS = [
   { label: 'Lançamentos', file: 'lancamentos', icon: 'receipt-outline' as const, build: exportEntriesCsv },
@@ -69,10 +69,12 @@ export default function SettingsScreen() {
         <View style={local.statusDot} />
       </View>
 
+      <View style={{ height: 8 }} />
+
       <SectionTitle>Trazer das planilhas</SectionTitle>
       <Card>
         <View style={local.cardLead}>
-          <View style={local.cardIcon}><Ionicons name="cloud-upload-outline" size={21} color={COLORS.pine} /></View>
+          <View style={local.cardIcon}><Ionicons name="cloud-upload-outline" size={21} color={COLORS.leaf} /></View>
           <View style={ui.headerText}>
             <Text style={local.cardTitle}>Importar um CSV</Text>
             <Text style={local.text}>O app reconhece lançamentos, reservas, movimentações e tarefas pelo cabeçalho.</Text>
@@ -84,7 +86,7 @@ export default function SettingsScreen() {
         </View>
         <Pressable style={local.primary} onPress={importCsv} disabled={running}>
           <Text style={local.primaryText}>{running ? 'Importando…' : 'Escolher arquivo CSV'}</Text>
-          <Ionicons name="arrow-forward" size={17} color="#fff" />
+          <Ionicons name="arrow-forward" size={17} color={COLORS.pine} />
         </Pressable>
       </Card>
 
@@ -98,7 +100,7 @@ export default function SettingsScreen() {
             onPress={() => void exportCsv(item.label, item.file, item.build)}
             disabled={busy}
           >
-            <View style={local.exportIcon}><Ionicons name={item.icon} size={20} color={COLORS.pine} /></View>
+            <View style={local.exportIcon}><Ionicons name={item.icon} size={20} color={COLORS.leaf} /></View>
             <Text style={local.exportLabel}>{item.label}</Text>
             <Ionicons name="download-outline" size={16} color={COLORS.muted} />
           </Pressable>
@@ -115,25 +117,25 @@ export default function SettingsScreen() {
 
 const local = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.paper },
-  localCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: COLORS.pine, borderRadius: 20, padding: 16, marginBottom: 4 },
-  localIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#FFFFFF14', alignItems: 'center', justifyContent: 'center' },
-  localTitle: { color: '#fff', fontSize: 14, fontWeight: '900' },
-  localText: { color: '#D2E5E0', fontSize: 11, lineHeight: 16, marginTop: 3 },
-  statusDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#65C5A9' },
+  localCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: COLORS.card, borderRadius: RADIUS.lg, padding: 16, marginBottom: 4, ...SHADOW.card },
+  localIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(247,201,72,0.14)', alignItems: 'center', justifyContent: 'center' },
+  localTitle: { color: COLORS.ink, fontSize: 15, fontWeight: '800' },
+  localText: { color: COLORS.muted, fontSize: 12, lineHeight: 16, marginTop: 3 },
+  statusDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: COLORS.green },
   cardLead: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  cardIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: COLORS.sand, alignItems: 'center', justifyContent: 'center' },
-  cardTitle: { color: COLORS.ink, fontSize: 14, fontWeight: '900' },
-  text: { color: COLORS.muted, fontSize: 12, lineHeight: 18, marginTop: 3 },
-  tip: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, backgroundColor: '#EDF2FA', borderRadius: 14, padding: 12, marginTop: 15 },
-  tipText: { flex: 1, color: '#405675', fontSize: 10, lineHeight: 15 },
-  primary: { minHeight: 50, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: COLORS.pine, borderRadius: 15, paddingHorizontal: 16, marginTop: 14 },
-  primaryText: { color: '#fff', fontSize: 13, fontWeight: '900' },
-  sectionHint: { color: COLORS.muted, fontSize: 11, lineHeight: 16, marginTop: -4, marginBottom: 10 },
-  exportGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
-  exportButton: { width: '48%', flexGrow: 1, minHeight: 92, backgroundColor: COLORS.card, borderRadius: 18, borderWidth: 1, borderColor: COLORS.line, padding: 13, justifyContent: 'space-between' },
-  exportIcon: { width: 34, height: 34, borderRadius: 11, backgroundColor: COLORS.sand, alignItems: 'center', justifyContent: 'center' },
-  exportLabel: { color: COLORS.ink, fontSize: 12, fontWeight: '900' },
+  cardIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: COLORS.sand, alignItems: 'center', justifyContent: 'center' },
+  cardTitle: { color: COLORS.ink, fontSize: 15, fontWeight: '800' },
+  text: { color: COLORS.muted, fontSize: 12, lineHeight: 18, marginTop: 4 },
+  tip: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, backgroundColor: COLORS.sand, borderRadius: RADIUS.md, padding: 13, marginTop: 15 },
+  tipText: { flex: 1, color: COLORS.muted, fontSize: 11, lineHeight: 16 },
+  primary: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: COLORS.leaf, borderRadius: RADIUS.md, paddingHorizontal: 16, marginTop: 16 },
+  primaryText: { color: COLORS.pine, fontSize: 15, fontWeight: '800' },
+  sectionHint: { color: COLORS.muted, fontSize: 12, lineHeight: 16, marginTop: -4, marginBottom: 12 },
+  exportGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  exportButton: { width: '48%', flexGrow: 1, minHeight: 100, backgroundColor: COLORS.card, borderRadius: RADIUS.lg, padding: 15, justifyContent: 'space-between', ...SHADOW.card },
+  exportIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: COLORS.sand, alignItems: 'center', justifyContent: 'center' },
+  exportLabel: { color: COLORS.ink, fontSize: 13, fontWeight: '800' },
   disabled: { opacity: 0.5 },
-  warning: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, marginTop: 22, padding: 14, borderRadius: 16, backgroundColor: '#FBE9E6' },
-  warningText: { flex: 1, color: '#8C4B44', fontSize: 11, lineHeight: 16 }
+  warning: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginTop: 22, padding: 15, borderRadius: RADIUS.md, backgroundColor: 'rgba(255,107,92,0.1)' },
+  warningText: { flex: 1, color: COLORS.coralSoft, fontSize: 12, lineHeight: 16 }
 });

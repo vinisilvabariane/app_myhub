@@ -105,7 +105,7 @@ const dateStyles = {
   button: { justifyContent: 'center' as const, flex: 1 },
   clear: { flex: 0, paddingHorizontal: 14 },
   value: { color: COLORS.ink, fontSize: 15 },
-  placeholder: { color: '#89938f' },
+  placeholder: { color: COLORS.muted },
   webWrap: { flex: 1, justifyContent: 'center' as const, paddingVertical: 0 },
   webInput: {
     width: '100%',

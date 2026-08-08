@@ -12,7 +12,7 @@ import { useFinanceView } from '../src/hooks/useFinanceView';
 import { currentMonth } from '../src/lib/dates';
 import { formatMoney } from '../src/lib/money';
 import { deleteReserve } from '../src/repo/reserves';
-import { COLORS, SERIF } from '../src/theme';
+import { COLORS, DISPLAY, RADIUS, SHADOW } from '../src/theme';
 
 export default function ReservesScreen() {
   const insets = useSafeAreaInsets();
@@ -161,34 +161,33 @@ function ReserveCard({
 
 const local = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.paper },
-  note: { color: COLORS.muted, fontSize: 11, lineHeight: 17, marginTop: 10, marginBottom: 6 },
+  note: { color: COLORS.muted, fontSize: 12, lineHeight: 17, marginTop: 12, marginBottom: 8 },
   card: {
     backgroundColor: COLORS.card,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    borderRadius: 20,
+    borderRadius: RADIUS.lg,
     padding: 16,
-    marginBottom: 10
+    marginBottom: 12,
+    ...SHADOW.card
   },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  cardName: { fontWeight: '800', fontSize: 15, color: COLORS.ink },
-  cardMeta: { fontSize: 11, color: COLORS.muted, marginTop: 3 },
-  cardBalance: { fontFamily: SERIF, fontSize: 21, fontWeight: '700', color: COLORS.blue },
-  progressWrap: { marginTop: 12 },
-  track: { height: 7, borderRadius: 99, backgroundColor: '#e5e9e5', overflow: 'hidden' },
-  fill: { height: 7, borderRadius: 99, backgroundColor: COLORS.leaf },
-  progressText: { fontSize: 10, color: COLORS.muted, marginTop: 6 },
+  cardName: { fontWeight: '800', fontSize: 16, color: COLORS.ink },
+  cardMeta: { fontSize: 12, color: COLORS.muted, marginTop: 3 },
+  cardBalance: { fontFamily: DISPLAY, fontSize: 22, fontWeight: '800', letterSpacing: -0.5, color: COLORS.sky },
+  progressWrap: { marginTop: 14 },
+  track: { height: 8, borderRadius: 4, backgroundColor: COLORS.sand, overflow: 'hidden' },
+  fill: { height: 8, borderRadius: 4, backgroundColor: COLORS.leaf },
+  progressText: { fontSize: 11, color: COLORS.muted, marginTop: 7 },
   cardActions: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 13,
-    paddingTop: 11,
+    marginTop: 14,
+    paddingTop: 13,
     borderTopWidth: 1,
     borderTopColor: COLORS.line
   },
-  cardHint: { fontSize: 10, color: COLORS.muted },
-  cardButtons: { flexDirection: 'row', gap: 14 },
-  action: { fontSize: 11, fontWeight: '800', color: COLORS.leaf },
-  delete: { fontSize: 11, fontWeight: '800', color: '#9b706e' }
+  cardHint: { fontSize: 11, color: COLORS.muted },
+  cardButtons: { flexDirection: 'row', gap: 16 },
+  action: { fontSize: 12, fontWeight: '800', color: COLORS.leaf },
+  delete: { fontSize: 12, fontWeight: '800', color: COLORS.coral }
 });

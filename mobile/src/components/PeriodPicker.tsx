@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { formatMonthLabel } from '../lib/dates';
 import { RANGE_MONTHS, type Period, type RangeMonths } from '../domain/period';
-import { COLORS } from '../theme';
+import { COLORS, RADIUS } from '../theme';
 import { DateField, MonthField } from './DateField';
 import { Segment, styles } from './ui';
 
@@ -113,22 +113,18 @@ const pickerStyles = {
     alignItems: 'center' as const,
     gap: 10,
     backgroundColor: COLORS.card,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    borderRadius: 14,
-    paddingVertical: 13,
-    paddingHorizontal: 15,
+    borderRadius: RADIUS.md,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     marginBottom: 10
   },
-  label: { fontSize: 9, fontWeight: '900' as const, letterSpacing: 1, color: COLORS.muted },
-  value: { fontSize: 15, fontWeight: '800' as const, color: COLORS.ink, marginTop: 3 },
-  toggle: { fontSize: 12, fontWeight: '800' as const, color: COLORS.leaf },
+  label: { fontSize: 11, fontWeight: '600' as const, color: COLORS.muted },
+  value: { fontSize: 15, fontWeight: '700' as const, color: COLORS.ink, marginTop: 3 },
+  toggle: { fontSize: 13, fontWeight: '700' as const, color: COLORS.leaf },
   panel: {
     backgroundColor: COLORS.card,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    borderRadius: 14,
-    padding: 15,
+    borderRadius: RADIUS.md,
+    padding: 16,
     marginBottom: 12
   }
 };

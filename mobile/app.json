@@ -32,9 +32,8 @@
       "package": "com.viniciusbsilva.meuerp",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#173F3A",
+        "backgroundColor": "#0B0C0E",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
@@ -42,6 +41,17 @@
     "web": {
       "bundler": "metro",
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "router": {
+        "headers": {
+          "Cross-Origin-Embedder-Policy": "credentialless",
+          "Cross-Origin-Opener-Policy": "same-origin"
+        }
+      },
+      "eas": {
+        "projectId": "5f7e135e-f188-41cb-839d-0f722fbb5612"
+      }
     }
   }
 }

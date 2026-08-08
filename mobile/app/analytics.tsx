@@ -8,7 +8,7 @@ import { normalizePeriod } from '../src/domain/period';
 import { useFinanceView } from '../src/hooks/useFinanceView';
 import { currentMonth, formatMonthLabel } from '../src/lib/dates';
 import { formatMoney } from '../src/lib/money';
-import { CHART, COLORS, SERIF } from '../src/theme';
+import { CHART, COLORS, DISPLAY, RADIUS, SHADOW } from '../src/theme';
 
 const SERIES: Series[] = [
   { key: 'income', label: 'Entradas', color: CHART.income },
@@ -173,24 +173,23 @@ export default function AnalyticsScreen() {
 
 const local = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.paper },
-  horizons: { flexDirection: 'row', gap: 7, marginBottom: 14 },
+  horizons: { flexDirection: 'row', gap: 4, marginBottom: 16, backgroundColor: COLORS.sand, borderRadius: RADIUS.md, padding: 4 },
   horizon: {
     flex: 1,
     minHeight: 40,
-    borderRadius: 99,
+    borderRadius: RADIUS.sm,
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#e5e9e5'
+    justifyContent: 'center'
   },
-  horizonActive: { backgroundColor: COLORS.pine },
-  horizonText: { fontSize: 12, fontWeight: '800', color: COLORS.muted },
-  horizonTextActive: { color: '#fff' },
-  hero: { backgroundColor: COLORS.pine, borderRadius: 22, padding: 20, marginBottom: 6 },
-  heroLabel: { fontSize: 9, fontWeight: '900', letterSpacing: 1.2, color: '#b8d3c9' },
-  heroValue: { fontFamily: SERIF, fontSize: 34, fontWeight: '700', letterSpacing: -1.2, color: '#fff', marginTop: 7 },
-  heroRule: { height: 1, backgroundColor: '#ffffff26', marginVertical: 14 },
-  heroNote: { color: '#d2e8e1', fontSize: 12, lineHeight: 17 },
-  cardNote: { fontSize: 11, color: COLORS.muted, lineHeight: 17, marginBottom: 12 },
+  horizonActive: { backgroundColor: COLORS.leaf },
+  horizonText: { fontSize: 13, fontWeight: '700', color: COLORS.muted },
+  horizonTextActive: { color: COLORS.pine, fontWeight: '800' },
+  hero: { backgroundColor: COLORS.card, borderRadius: RADIUS.xl, padding: 22, marginBottom: 6, ...SHADOW.raised },
+  heroLabel: { fontSize: 11, fontWeight: '700', letterSpacing: 0.4, color: COLORS.leaf },
+  heroValue: { fontFamily: DISPLAY, fontSize: 36, fontWeight: '800', letterSpacing: -1.2, color: COLORS.ink, marginTop: 8 },
+  heroRule: { height: 1, backgroundColor: COLORS.line, marginVertical: 16 },
+  heroNote: { color: COLORS.muted, fontSize: 12, lineHeight: 17 },
+  cardNote: { fontSize: 12, color: COLORS.muted, lineHeight: 17, marginBottom: 12 },
   toggle: { fontSize: 12, fontWeight: '800', color: COLORS.leaf },
   tableHead: {
     flexDirection: 'row',

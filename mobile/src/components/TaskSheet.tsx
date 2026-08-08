@@ -5,7 +5,7 @@ import type { Task, TaskPriority, TaskRecurrence, TaskStatus } from '../db/schem
 import { useAction } from '../hooks/useAction';
 import { addDays, todayIso } from '../lib/dates';
 import { saveTask } from '../repo/tasks';
-import { COLORS } from '../theme';
+import { COLORS, RADIUS } from '../theme';
 import { DateField } from './DateField';
 import { EditorSheet, Field, Segment } from './ui';
 
@@ -175,18 +175,18 @@ function QuickDate({
 
 const local = StyleSheet.create({
   quickBlock: { marginBottom: 16 },
-  quickLabel: { fontSize: 10, fontWeight: '900', letterSpacing: 1.1, color: COLORS.muted, marginBottom: 8 },
+  quickLabel: { fontSize: 13, fontWeight: '700', color: COLORS.ink, marginBottom: 8 },
   quickDates: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   quickDate: {
-    minHeight: 40,
-    paddingHorizontal: 13,
-    borderRadius: 12,
+    minHeight: 42,
+    paddingHorizontal: 15,
+    borderRadius: RADIUS.pill,
     backgroundColor: COLORS.sand,
     justifyContent: 'center'
   },
-  quickDateActive: { backgroundColor: COLORS.pine },
-  quickDateText: { fontSize: 12, fontWeight: '800', color: COLORS.muted },
-  quickDateTextActive: { color: '#fff' },
+  quickDateActive: { backgroundColor: COLORS.leaf },
+  quickDateText: { fontSize: 13, fontWeight: '700', color: COLORS.muted },
+  quickDateTextActive: { color: COLORS.pine, fontWeight: '800' },
   delete: {
     minHeight: 48,
     flexDirection: 'row',

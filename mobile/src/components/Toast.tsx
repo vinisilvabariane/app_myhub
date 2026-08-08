@@ -60,9 +60,9 @@ const styles = StyleSheet.create({
     right: 18,
     bottom: Platform.OS === 'ios' ? 104 : 88,
     backgroundColor: COLORS.ink,
-    borderRadius: 12,
-    paddingVertical: 13,
+    borderRadius: 14,
+    paddingVertical: 14,
     paddingHorizontal: 16
   },
-  text: { color: '#fff', fontSize: 13, fontWeight: '600', lineHeight: 18 }
+  text: { color: COLORS.pine, fontSize: 13, fontWeight: '700', lineHeight: 18 }
 });

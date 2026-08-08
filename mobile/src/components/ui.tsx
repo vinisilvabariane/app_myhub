@@ -12,7 +12,7 @@ import {
   type TextInputProps,
   View
 } from 'react-native';
-import { COLORS, SERIF } from '../theme';
+import { COLORS, DISPLAY, RADIUS, SHADOW } from '../theme';
 
 /** Primitivos compartilhados. Toda tela monta a partir daqui para o app parecer um app. */
 
@@ -38,10 +38,15 @@ export function Header({
         <Text style={styles.title}>{title}</Text>
         {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
       </View>
-      {onAction && actionLabel ? (
-        <Pressable style={styles.primaryButton} onPress={onAction} accessibilityRole="button">
-          <Ionicons name={actionIcon} size={17} color="#fff" />
-          <Text style={styles.primaryButtonText}>{actionLabel}</Text>
+      {onAction ? (
+        <Pressable
+          style={[styles.headerAction, !actionLabel && styles.headerActionRound]}
+          onPress={onAction}
+          accessibilityRole="button"
+          accessibilityLabel={actionLabel ?? 'Adicionar'}
+        >
+          <Ionicons name={actionIcon} size={actionLabel ? 17 : 24} color={COLORS.pine} />
+          {actionLabel ? <Text style={styles.headerActionText}>{actionLabel}</Text> : null}
         </Pressable>
       ) : null}
     </View>
@@ -94,7 +99,7 @@ export function Empty({ title, text }: { title: string; text: string }) {
   return (
     <View style={styles.empty}>
       <View style={styles.emptyIcon}>
-        <Ionicons name="checkmark" size={22} color={COLORS.leaf} />
+        <Ionicons name="sparkles-outline" size={22} color={COLORS.leaf} />
       </View>
       <Text style={styles.emptyTitle}>{title}</Text>
       <Text style={styles.emptyText}>{text}</Text>
@@ -123,7 +128,7 @@ export function Field({
       <TextInput
         style={[styles.input, multiline && styles.inputMultiline]}
         multiline={multiline}
-        placeholderTextColor="#89938f"
+        placeholderTextColor={COLORS.muted}
         {...props}
       />
       {hint ? <Text style={styles.fieldHint}>{hint}</Text> : null}
@@ -131,7 +136,7 @@ export function Field({
   );
 }
 
-/** Segmento de escolha unica. Substitui o `<select>` das telas web. */
+/** Segmento de escolha unica. Controle segmentado estilo iOS: trilho + polegar ativo. */
 export function Segment<T extends string | number>({
   label,
   options,
@@ -189,7 +194,7 @@ export function Toggle({
       accessibilityState={{ checked: value }}
     >
       <View style={[styles.checkbox, value && styles.checkboxOn]}>
-        {value ? <Ionicons name="checkmark" size={15} color="#fff" /> : null}
+        {value ? <Ionicons name="checkmark" size={15} color={COLORS.pine} /> : null}
       </View>
       <View style={styles.headerText}>
         <Text style={styles.toggleLabel}>{label}</Text>
@@ -299,6 +304,7 @@ export function EditorSheet({
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <View style={styles.sheet}>
+        <View style={styles.grabber} />
         <KeyboardAvoidingView
           style={styles.flex}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -306,8 +312,8 @@ export function EditorSheet({
           <ScrollView contentContainerStyle={styles.sheetPage} keyboardShouldPersistTaps="handled">
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>{title}</Text>
-              <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button">
-                <Text style={styles.close}>Fechar</Text>
+              <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" style={styles.sheetClose}>
+                <Ionicons name="close" size={20} color={COLORS.ink} />
               </Pressable>
             </View>
             {children}
@@ -322,156 +328,165 @@ export function EditorSheet({
 export const styles = StyleSheet.create({
   flex: { flex: 1 },
   headerText: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 20 },
-  eyebrow: { fontSize: 10, fontWeight: '900', letterSpacing: 1.5, color: COLORS.leaf },
-  title: {
-    fontFamily: SERIF,
-    fontSize: 32,
-    fontWeight: '700',
-    letterSpacing: -1.2,
-    color: COLORS.ink,
-    marginTop: 4
+  header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 14,
+    marginBottom: 18,
+    paddingTop: 4
   },
-  subtitle: { color: COLORS.muted, fontSize: 13, marginTop: 5, lineHeight: 19 },
-  primaryButton: {
-    minHeight: 48,
+  eyebrow: { fontSize: 11, fontWeight: '700', letterSpacing: 0.6, color: COLORS.muted },
+  title: {
+    fontFamily: DISPLAY,
+    fontSize: 32,
+    fontWeight: '800',
+    letterSpacing: -0.6,
+    color: COLORS.ink,
+    marginTop: 3
+  },
+  subtitle: { color: COLORS.muted, fontSize: 13, marginTop: 7, lineHeight: 19 },
+  headerAction: {
+    minHeight: 46,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 5,
-    backgroundColor: COLORS.pine,
-    borderRadius: 16,
-    paddingHorizontal: 14
+    gap: 6,
+    backgroundColor: COLORS.leaf,
+    borderRadius: RADIUS.pill,
+    paddingHorizontal: 16
+  },
+  headerActionRound: { width: 50, height: 50, borderRadius: 25, paddingHorizontal: 0 },
+  headerActionText: { color: COLORS.pine, fontWeight: '800', fontSize: 13 },
+  primaryButton: {
+    minHeight: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: COLORS.leaf,
+    borderRadius: RADIUS.md,
+    paddingHorizontal: 16
   },
   primaryWide: {
-    minHeight: 52,
-    marginTop: 8,
-    backgroundColor: COLORS.pine,
-    borderRadius: 16,
+    minHeight: 54,
+    marginTop: 10,
+    backgroundColor: COLORS.leaf,
+    borderRadius: RADIUS.md,
     alignItems: 'center',
     justifyContent: 'center'
   },
-  primaryButtonText: { color: '#fff', fontWeight: '800' },
+  primaryButtonText: { color: COLORS.pine, fontWeight: '800', fontSize: 15 },
   disabled: { opacity: 0.5 },
   card: {
     backgroundColor: COLORS.card,
-    borderColor: COLORS.line,
-    borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: RADIUS.lg,
     padding: 16,
-    marginBottom: 11,
-    shadowColor: '#12343B',
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 1
+    marginBottom: 12,
+    ...SHADOW.card
   },
   metric: {
     flex: 1,
     minWidth: 104,
-    backgroundColor: COLORS.sand,
-    borderRadius: 16,
-    padding: 14
+    backgroundColor: COLORS.card,
+    borderRadius: RADIUS.md,
+    paddingVertical: 14,
+    paddingHorizontal: 15,
+    ...SHADOW.card
   },
-  metricLabel: { fontSize: 9, fontWeight: '900', letterSpacing: 1, color: COLORS.muted },
-  metricValue: { fontFamily: SERIF, fontSize: 21, fontWeight: '700', letterSpacing: -0.6, marginTop: 5 },
-  metricHint: { fontSize: 10, color: COLORS.muted, marginTop: 3 },
-  badge: { paddingVertical: 4, paddingHorizontal: 8, borderRadius: 8 },
-  badgeText: { fontSize: 9, fontWeight: '900', letterSpacing: 0.2 },
+  metricLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 0.6, color: COLORS.muted },
+  metricValue: { fontFamily: DISPLAY, fontSize: 22, fontWeight: '800', letterSpacing: -0.6, marginTop: 6 },
+  metricHint: { fontSize: 10, color: COLORS.muted, marginTop: 4 },
+  badge: { paddingVertical: 4, paddingHorizontal: 9, borderRadius: RADIUS.pill },
+  badgeText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.2 },
   empty: { alignItems: 'center', paddingVertical: 44, paddingHorizontal: 24 },
-  emptyIcon: { width: 46, height: 46, borderRadius: 16, backgroundColor: COLORS.sand, alignItems: 'center', justifyContent: 'center' },
-  emptyTitle: { fontWeight: '800', fontSize: 15, color: COLORS.ink, marginTop: 8 },
-  emptyText: { color: COLORS.muted, fontSize: 13, textAlign: 'center', marginTop: 4, lineHeight: 19 },
+  emptyIcon: { width: 56, height: 56, borderRadius: 28, backgroundColor: COLORS.sand, alignItems: 'center', justifyContent: 'center' },
+  emptyTitle: { fontWeight: '800', fontSize: 16, color: COLORS.ink, marginTop: 12 },
+  emptyText: { color: COLORS.muted, fontSize: 13, textAlign: 'center', marginTop: 5, lineHeight: 19 },
   sectionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 18,
-    marginBottom: 9
+    marginTop: 20,
+    marginBottom: 11
   },
-  sectionTitle: { fontFamily: SERIF, fontWeight: '700', fontSize: 21, color: COLORS.ink },
-  field: { marginBottom: 14 },
-  inputLabel: { fontSize: 12, fontWeight: '800', color: COLORS.ink, marginBottom: 6 },
-  fieldHint: { fontSize: 11, color: COLORS.muted, marginTop: 5, lineHeight: 16 },
+  sectionTitle: { fontFamily: DISPLAY, fontWeight: '800', fontSize: 19, letterSpacing: -0.3, color: COLORS.ink },
+  field: { marginBottom: 15 },
+  inputLabel: { fontSize: 13, fontWeight: '700', color: COLORS.ink, marginBottom: 8 },
+  fieldHint: { fontSize: 12, color: COLORS.muted, marginTop: 6, lineHeight: 16 },
   input: {
-    minHeight: 48,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    borderRadius: 14,
-    backgroundColor: '#fff',
-    paddingHorizontal: 13,
+    minHeight: 50,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.sand,
+    paddingHorizontal: 15,
     color: COLORS.ink,
     fontSize: 15
   },
-  inputMultiline: { height: 92, textAlignVertical: 'top', paddingTop: 12 },
-  segment: { flexDirection: 'row', gap: 8 },
+  inputMultiline: { height: 104, textAlignVertical: 'top', paddingTop: 14 },
+  segment: { flexDirection: 'row', gap: 4, backgroundColor: COLORS.sand, borderRadius: RADIUS.md, padding: 4 },
   segmentWrap: { flexWrap: 'wrap' },
   choice: {
     flex: 1,
-    minHeight: 46,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    borderRadius: 11,
+    minHeight: 42,
+    borderRadius: RADIUS.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fff',
     paddingHorizontal: 10
   },
   choiceAuto: { flex: 0, flexGrow: 1, flexBasis: '30%' },
-  choiceActive: { backgroundColor: COLORS.pine, borderColor: COLORS.pine },
-  choiceText: { fontWeight: '800', color: COLORS.muted, fontSize: 13 },
-  choiceTextActive: { color: '#fff' },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 14 },
-  toggleLabel: { fontSize: 13, fontWeight: '800', color: COLORS.ink },
+  choiceActive: { backgroundColor: COLORS.leaf },
+  choiceText: { fontWeight: '700', color: COLORS.muted, fontSize: 13 },
+  choiceTextActive: { color: COLORS.pine, fontWeight: '800' },
+  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 15 },
+  toggleLabel: { fontSize: 14, fontWeight: '700', color: COLORS.ink },
   checkbox: {
-    width: 24,
-    height: 24,
-    borderRadius: 7,
+    width: 26,
+    height: 26,
+    borderRadius: 9,
     borderWidth: 1.5,
-    borderColor: '#99a8a3',
+    borderColor: COLORS.lineStrong,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fff'
+    backgroundColor: COLORS.sand
   },
   checkboxOn: { backgroundColor: COLORS.leaf, borderColor: COLORS.leaf },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     minWidth: 46,
     minHeight: 40,
-    paddingHorizontal: 11,
-    borderRadius: 99,
+    paddingHorizontal: 14,
+    borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#e5e9e5'
+    backgroundColor: COLORS.sand
   },
-  chipActive: { backgroundColor: COLORS.pine },
-  chipText: { fontSize: 12, fontWeight: '800', color: COLORS.muted },
-  chipTextActive: { color: '#fff' },
+  chipActive: { backgroundColor: COLORS.leaf },
+  chipText: { fontSize: 13, fontWeight: '700', color: COLORS.muted },
+  chipTextActive: { color: COLORS.pine, fontWeight: '800' },
   secondaryButton: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 46,
     flexDirection: 'row',
     gap: 6,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    borderRadius: 11,
+    borderRadius: RADIUS.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fff',
-    paddingHorizontal: 10
+    backgroundColor: COLORS.sand,
+    paddingHorizontal: 12
   },
-  secondaryText: { fontWeight: '800', color: COLORS.ink, fontSize: 13 },
+  secondaryText: { fontWeight: '700', color: COLORS.ink, fontSize: 14 },
   sheet: { flex: 1, backgroundColor: COLORS.paper },
+  grabber: { alignSelf: 'center', width: 38, height: 5, borderRadius: 3, backgroundColor: COLORS.lineStrong, marginTop: 8 },
   sheetPage: { width: '100%', maxWidth: 680, alignSelf: 'center', padding: 20, paddingBottom: 54 },
   sheetHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginTop: 8,
     marginBottom: 22
   },
-  sheetTitle: { fontFamily: SERIF, fontSize: 26, fontWeight: '700', color: COLORS.ink, flex: 1 },
-  close: { color: COLORS.leaf, fontWeight: '800' },
-  page: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 18, paddingTop: 18, paddingBottom: 40 },
-  row: { flexDirection: 'row', gap: 9 },
-  metricsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginBottom: 6 }
+  sheetTitle: { fontFamily: DISPLAY, fontSize: 24, fontWeight: '800', letterSpacing: -0.4, color: COLORS.ink, flex: 1 },
+  sheetClose: { width: 38, height: 38, borderRadius: 19, backgroundColor: COLORS.sand, alignItems: 'center', justifyContent: 'center' },
+  page: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 18, paddingTop: 8, paddingBottom: 40 },
+  row: { flexDirection: 'row', gap: 10 },
+  metricsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 6 }
 });

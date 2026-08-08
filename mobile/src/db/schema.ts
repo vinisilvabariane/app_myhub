@@ -18,6 +18,9 @@ export const TASK_STATUSES = ['Pendente', 'Em andamento', 'Concluída'] as const
 export const TASK_PRIORITIES = ['Alta', 'Média', 'Baixa'] as const;
 export const TASK_CATEGORIES = ['Pessoal', 'Casa'] as const;
 export const TASK_RECURRENCES = ['Não repete', 'Semanal', 'Mensal'] as const;
+export const AGENDA_CATEGORIES = ['Pessoal', 'Trabalho', 'Saúde', 'Casa', 'Outro'] as const;
+export const AGENDA_RECURRENCES = ['Não repete', 'Semanal', 'Mensal'] as const;
+export const JOURNAL_MOODS = ['Ótimo', 'Bem', 'Neutro', 'Difícil'] as const;
 
 export type EntryType = (typeof ENTRY_TYPES)[number];
 export type RecurrenceFrequency = (typeof RECURRENCE_FREQUENCIES)[number];
@@ -26,6 +29,9 @@ export type TaskStatus = (typeof TASK_STATUSES)[number];
 export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 export type TaskCategory = (typeof TASK_CATEGORIES)[number];
 export type TaskRecurrence = (typeof TASK_RECURRENCES)[number];
+export type AgendaCategory = (typeof AGENDA_CATEGORIES)[number];
+export type AgendaRecurrence = (typeof AGENDA_RECURRENCES)[number];
+export type JournalMood = (typeof JOURNAL_MOODS)[number];
 
 /** Aba `Financeiro_Lancamentos`. */
 export const entries = sqliteTable(
@@ -102,6 +108,38 @@ export const tasks = sqliteTable(
   table => [index('tasks_status_idx').on(table.status), index('tasks_due_date_idx').on(table.dueDate)]
 );
 
+/** Compromissos pessoais da Agenda. Horário vazio significa evento de dia inteiro. */
+export const agendaEvents = sqliteTable(
+  'agenda_events',
+  {
+    id: text('id').primaryKey(),
+    title: text('title').notNull(),
+    date: text('date').notNull(),
+    time: text('time').notNull().default(''),
+    category: text('category').$type<AgendaCategory>().notNull().default('Pessoal'),
+    notes: text('notes').notNull().default(''),
+    recurrence: text('recurrence').$type<AgendaRecurrence>().notNull().default('Não repete'),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull()
+  },
+  table => [index('agenda_events_date_idx').on(table.date)]
+);
+
+/** Registros pessoais do Diário. */
+export const journalEntries = sqliteTable(
+  'journal_entries',
+  {
+    id: text('id').primaryKey(),
+    date: text('date').notNull(),
+    mood: text('mood').$type<JournalMood>().notNull().default('Neutro'),
+    title: text('title').notNull().default(''),
+    content: text('content').notNull(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull()
+  },
+  table => [index('journal_entries_date_idx').on(table.date)]
+);
+
 /** Aba `Pessoas`. */
 export const people = sqliteTable('people', {
   id: text('id').primaryKey(),
@@ -119,5 +157,9 @@ export type Movement = typeof movements.$inferSelect;
 export type NewMovement = typeof movements.$inferInsert;
 export type Task = typeof tasks.$inferSelect;
 export type NewTask = typeof tasks.$inferInsert;
+export type AgendaEvent = typeof agendaEvents.$inferSelect;
+export type NewAgendaEvent = typeof agendaEvents.$inferInsert;
+export type JournalEntry = typeof journalEntries.$inferSelect;
+export type NewJournalEntry = typeof journalEntries.$inferInsert;
 export type Person = typeof people.$inferSelect;
 export type NewPerson = typeof people.$inferInsert;
