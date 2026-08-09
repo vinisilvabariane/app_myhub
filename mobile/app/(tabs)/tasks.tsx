@@ -4,7 +4,8 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Task, TaskStatus } from '../../src/db/schema';
 import { TaskSheet } from '../../src/components/TaskSheet';
-import { Badge, Empty, styles as ui } from '../../src/components/ui';
+import { Badge, Empty, ripple, styles as ui } from '../../src/components/ui';
+import { WaveHeader, waveHeaderButton } from '../../src/components/WaveHeader';
 import {
   buildKanbanColumns,
   isOverdue,
@@ -25,7 +26,7 @@ const todayLabel = new Intl.DateTimeFormat('pt-BR', {
 }).format(new Date());
 
 const COLUMN_TONES: Record<KanbanColumn['key'], { dot: string; surface: string }> = {
-  todo: { dot: COLORS.sky, surface: COLORS.card },
+  todo: { dot: COLORS.sky, surface: COLORS.sand },
   doing: { dot: COLORS.warmInk, surface: COLORS.warm },
   done: { dot: COLORS.green, surface: COLORS.sand }
 };
@@ -60,23 +61,20 @@ export default function TasksScreen() {
 
   return (
     <View style={local.screen}>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[
-          ui.page,
-          { paddingTop: Math.max(insets.top, 14), paddingBottom: 36 + insets.bottom }
-        ]}
-      >
-        <View style={local.titleRow}>
-          <View style={ui.headerText}>
-            <Text style={local.date}>{todayLabel}</Text>
-            <Text style={local.title}>Tarefas</Text>
-          </View>
-          <Pressable style={local.add} onPress={() => openTask(null)} accessibilityLabel="Nova tarefa">
-            <Ionicons name="add" size={24} color={COLORS.pine} />
+      <WaveHeader
+        kicker={todayLabel}
+        title="Tarefas"
+        right={
+          <Pressable style={waveHeaderButton} android_ripple={ripple.amber} onPress={() => openTask(null)} accessibilityLabel="Nova tarefa">
+            <Ionicons name="add" size={24} color="#fff" />
           </Pressable>
-        </View>
-
+        }
+      />
+      <ScrollView
+        style={local.flex}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[ui.page, { paddingTop: 18, paddingBottom: 36 + insets.bottom }]}
+      >
         <View style={local.focusCard}>
           <View style={local.focusLead}>
             <Text style={local.focusLabel}>EM MOVIMENTO</Text>
@@ -366,6 +364,7 @@ function ViewTab({
 
 const local = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.paper },
+  flex: { flex: 1 },
   date: { fontSize: 12, fontWeight: '600', color: COLORS.muted, textTransform: 'capitalize' },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 18 },
   title: { fontFamily: DISPLAY, fontSize: 32, lineHeight: 37, fontWeight: '800', letterSpacing: -0.6, color: COLORS.ink, marginTop: 2 },
@@ -398,12 +397,12 @@ const local = StyleSheet.create({
   laneDot: { width: 10, height: 10, borderRadius: 5 },
   laneTitle: { color: COLORS.ink, fontSize: 15, fontWeight: '800' },
   laneHint: { color: COLORS.muted, fontSize: 11, marginTop: 1 },
-  laneCountPill: { minWidth: 26, height: 26, paddingHorizontal: 8, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
+  laneCountPill: { minWidth: 26, height: 26, paddingHorizontal: 8, borderRadius: 13, backgroundColor: COLORS.card, alignItems: 'center', justifyContent: 'center' },
   laneCount: { color: COLORS.ink, fontSize: 13, fontWeight: '800' },
   laneEmpty: { minHeight: 174, borderRadius: RADIUS.md, borderWidth: 1, borderStyle: 'dashed', borderColor: COLORS.lineStrong, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24 },
   laneEmptyTitle: { color: COLORS.ink, fontSize: 13, fontWeight: '800', marginTop: 10 },
   laneEmptyText: { color: COLORS.muted, fontSize: 11, lineHeight: 16, textAlign: 'center', marginTop: 4 },
-  card: { backgroundColor: COLORS.paper, borderRadius: RADIUS.md, padding: 14, marginBottom: 10 },
+  card: { backgroundColor: COLORS.card, borderRadius: RADIUS.md, padding: 14, marginBottom: 10, ...SHADOW.card },
   cardOverdue: { borderLeftWidth: 3, borderLeftColor: COLORS.coral },
   cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 },
   when: { flexShrink: 1, color: COLORS.muted, fontSize: 10, fontWeight: '700', textAlign: 'right' },

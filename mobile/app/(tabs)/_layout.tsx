@@ -62,8 +62,15 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="journal"
         options={{
-          title: 'Diário',
-          tabBarIcon: ({ color, focused }) => <TabIcon name="book-outline" color={color} focused={focused} />
+          title: 'Notas',
+          tabBarIcon: ({ color, focused }) => <TabIcon name="checkbox-outline" color={color} focused={focused} />
+        }}
+      />
+      <Tabs.Screen
+        name="reviews"
+        options={{
+          title: 'Resenhas',
+          tabBarIcon: ({ color, focused }) => <TabIcon name="star-outline" color={color} focused={focused} />
         }}
       />
       <Tabs.Screen
@@ -101,5 +108,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 16
   },
-  iconDockActive: { backgroundColor: 'rgba(247,201,72,0.16)' }
+  iconDockActive: { backgroundColor: 'rgba(120,87,242,0.14)' }
 });

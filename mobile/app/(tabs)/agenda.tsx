@@ -1,12 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AgendaSheet } from '../../src/components/AgendaSheet';
-import { Empty, styles as ui } from '../../src/components/ui';
+import { Empty, Fab, ripple, styles as ui } from '../../src/components/ui';
+import { WaveHeader } from '../../src/components/WaveHeader';
 import type { AgendaEvent } from '../../src/db/schema';
+import { agendaEventsByDate } from '../../src/domain/agenda';
 import { addMonths, daysInMonth, formatLongDate, formatMonthLabel, parseIsoDate, todayIso } from '../../src/lib/dates';
+import { hasNotificationPermission, syncAgendaReminders } from '../../src/lib/notifications';
 import { agendaQuery } from '../../src/repo/agenda';
 import { COLORS, DISPLAY, RADIUS, SHADOW } from '../../src/theme';
 
@@ -20,28 +23,27 @@ export default function AgendaScreen() {
   const [editing, setEditing] = useState<AgendaEvent | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const events = result.data ?? [];
-  const eventsByDate = useMemo(() => {
-    const grouped = new Map<string, AgendaEvent[]>();
-    events.forEach(event => {
-      const list = grouped.get(event.date) ?? [];
-      list.push(event);
-      grouped.set(event.date, list);
-    });
-    return grouped;
+  // Se os lembretes já estão ativos, mantê-los em dia quando a agenda muda.
+  useEffect(() => {
+    void (async () => {
+      if (await hasNotificationPermission()) await syncAgendaReminders(events);
+    })().catch(() => {});
   }, [events]);
+  const eventsByDate = useMemo(() => agendaEventsByDate(events, month), [events, month]);
   const selectedEvents = eventsByDate.get(selectedDate) ?? [];
   const changeMonth = (offset: number) => { const next = addMonths(month, offset); setMonth(next); setSelectedDate(`${next}-01`); };
   const openNew = () => { setEditing(null); setSheetOpen(true); };
 
   return <View style={styles.screen}>
-    <ScrollView contentContainerStyle={[ui.page, { paddingTop: Math.max(insets.top, 14), paddingBottom: 42 + insets.bottom }]}>
-      <View style={styles.header}><View><Text style={styles.kicker}>ORGANIZE SEU TEMPO</Text><Text style={styles.title}>Agenda</Text></View><Pressable style={styles.add} onPress={openNew} accessibilityLabel="Novo compromisso"><Ionicons name="add" size={24} color={COLORS.pine} /></Pressable></View>
-      <View style={styles.monthNav}><Pressable style={styles.monthButton} onPress={() => changeMonth(-1)} accessibilityLabel="Mês anterior"><Ionicons name="chevron-back" size={20} color={COLORS.ink} /></Pressable><Text style={styles.monthLabel}>{formatMonthLabel(month)}</Text><Pressable style={styles.monthButton} onPress={() => changeMonth(1)} accessibilityLabel="Próximo mês"><Ionicons name="chevron-forward" size={20} color={COLORS.ink} /></Pressable></View>
+    <WaveHeader kicker="ORGANIZE SEU TEMPO" title="Agenda" />
+    <ScrollView style={styles.flex} contentContainerStyle={[ui.page, { paddingTop: 16, paddingBottom: 100 + insets.bottom }]}>
+      <View style={styles.monthNav}><Pressable style={styles.monthButton} onPress={() => changeMonth(-1)} android_ripple={ripple.icon} accessibilityLabel="Mês anterior"><Ionicons name="chevron-back" size={20} color={COLORS.ink} /></Pressable><Text style={styles.monthLabel}>{formatMonthLabel(month)}</Text><Pressable style={styles.monthButton} onPress={() => changeMonth(1)} android_ripple={ripple.icon} accessibilityLabel="Próximo mês"><Ionicons name="chevron-forward" size={20} color={COLORS.ink} /></Pressable></View>
       <View style={styles.weekdays}>{WEEKDAYS.map((day, index) => <Text key={`${day}-${index}`} style={styles.weekday}>{day}</Text>)}</View>
       <View style={styles.calendar}>{buildDays(month).map((date, index) => date ? <Day key={date} date={date} selected={date === selectedDate} today={date === todayIso()} count={(eventsByDate.get(date) ?? []).length} onPress={() => setSelectedDate(date)} /> : <View key={`empty-${index}`} style={styles.day} />)}</View>
       <View style={styles.dayHeader}><View><Text style={styles.dayLabel}>{selectedDate === todayIso() ? 'HOJE' : 'SELECIONADO'}</Text><Text style={styles.dayTitle}>{formatLongDate(selectedDate)}</Text></View><Pressable onPress={openNew}><Text style={styles.addText}>Adicionar</Text></Pressable></View>
-      {selectedEvents.length ? selectedEvents.map(event => <Pressable key={event.id} style={styles.event} onPress={() => { setEditing(event); setSheetOpen(true); }}><Text style={styles.time}>{event.time || 'Dia todo'}</Text><View style={styles.eventBody}><Text style={styles.eventTitle}>{event.title}</Text><Text style={styles.eventMeta}>{event.category}{event.recurrence !== 'Não repete' ? ` · ${event.recurrence.toLowerCase()}` : ''}</Text>{event.notes ? <Text style={styles.eventNotes} numberOfLines={1}>{event.notes}</Text> : null}</View><Ionicons name="chevron-forward" size={18} color={COLORS.muted} /></Pressable>) : <Empty title="Dia livre" text="Nenhum compromisso para esta data." />}
+      {selectedEvents.length ? selectedEvents.map(event => <Pressable key={event.id} style={styles.event} android_ripple={ripple.dark} onPress={() => { setEditing(event); setSheetOpen(true); }}><Text style={styles.time}>{event.time || 'Dia todo'}</Text><View style={styles.eventBody}><Text style={styles.eventTitle}>{event.title}</Text><Text style={styles.eventMeta}>{event.category}{event.recurrence !== 'Não repete' ? ` · ${event.recurrence.toLowerCase()}` : ''}</Text>{event.notes ? <Text style={styles.eventNotes} numberOfLines={1}>{event.notes}</Text> : null}</View><Ionicons name="chevron-forward" size={18} color={COLORS.muted} /></Pressable>) : <Empty title="Dia livre" text="Nenhum compromisso para esta data." />}
     </ScrollView>
+    <Fab onPress={openNew} accessibilityLabel="Novo compromisso" />
     <AgendaSheet visible={sheetOpen} event={editing} initialDate={selectedDate} onClose={() => setSheetOpen(false)} />
   </View>;
 }
@@ -51,6 +53,7 @@ function buildDays(month: string): Array<string | null> { const first = parseIso
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.paper },
+  flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   kicker: { color: COLORS.muted, fontSize: 12, fontWeight: '600' },
   title: { color: COLORS.ink, fontFamily: DISPLAY, fontSize: 32, fontWeight: '800', letterSpacing: -0.6, marginTop: 3 },
@@ -75,7 +78,7 @@ const styles = StyleSheet.create({
   dayLabel: { color: COLORS.leaf, fontSize: 11, fontWeight: '700', letterSpacing: 0.4 },
   dayTitle: { color: COLORS.ink, fontFamily: DISPLAY, fontSize: 21, fontWeight: '800', letterSpacing: -0.3, marginTop: 3 },
   addText: { color: COLORS.leaf, fontSize: 13, fontWeight: '700' },
-  event: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: COLORS.card, borderRadius: RADIUS.md, padding: 15, marginBottom: 10, ...SHADOW.card },
+  event: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: COLORS.card, borderRadius: RADIUS.md, padding: 15, marginBottom: 10, overflow: 'hidden', ...SHADOW.card },
   time: { width: 60, color: COLORS.leaf, fontSize: 12, fontWeight: '800' },
   eventBody: { flex: 1 },
   eventTitle: { color: COLORS.ink, fontSize: 15, fontWeight: '700' },

@@ -4,11 +4,14 @@ const test = require('node:test');
 const { occurrencesForMonth, occurrencesForPeriod } = require('../test-build/domain/recurrence');
 const {
   buildAnalytics,
+  oneOffOccurrences,
+  recurringBaseline,
   reserveBalance,
   scheduledContributionsForPeriod,
   sumByCategory,
   withBalances
 } = require('../test-build/domain/finance');
+const { agendaOccurrencesForMonth, agendaEventsByDate } = require('../test-build/domain/agenda');
 const { normalizePeriod } = require('../test-build/domain/period');
 const { parseMoney, roundMoney } = require('../test-build/lib/money');
 const { addMonths, lastDateOfMonth, parseFlexibleDate, parseWeekdays } = require('../test-build/lib/dates');
@@ -335,4 +338,90 @@ test('parseCsv detecta separador, aspas e cabecalho sem acento', () => {
 
   const comma = parseCsv('ID,Data,Valor\nx,2026-01-01,10');
   assert.equal(comma.rows[0][1], '2026-01-01');
+});
+
+function agendaEvent(overrides = {}) {
+  return {
+    id: overrides.id ?? 'a1',
+    title: overrides.title ?? 'Compromisso',
+    date: overrides.date ?? '2026-08-05',
+    time: overrides.time ?? '',
+    category: overrides.category ?? 'Pessoal',
+    notes: overrides.notes ?? '',
+    recurrence: overrides.recurrence ?? 'Não repete',
+    createdAt: '2026-08-01T12:00:00.000Z',
+    updatedAt: '2026-08-01T12:00:00.000Z'
+  };
+}
+
+test('agenda: não repete aparece só no próprio dia e mês', () => {
+  const event = agendaEvent({ date: '2026-08-05' });
+  assert.deepEqual(agendaOccurrencesForMonth(event, '2026-08'), ['2026-08-05']);
+  assert.deepEqual(agendaOccurrencesForMonth(event, '2026-09'), []);
+});
+
+test('agenda: semanal marca todas as quartas do mês a partir da âncora', () => {
+  // 2026-08-05 é uma quarta-feira.
+  const event = agendaEvent({ date: '2026-08-05', recurrence: 'Semanal' });
+  assert.deepEqual(agendaOccurrencesForMonth(event, '2026-08'), [
+    '2026-08-05',
+    '2026-08-12',
+    '2026-08-19',
+    '2026-08-26'
+  ]);
+  // No mês seguinte segue caindo nas quartas, sem depender da âncora.
+  assert.deepEqual(agendaOccurrencesForMonth(event, '2026-09'), [
+    '2026-09-02',
+    '2026-09-09',
+    '2026-09-16',
+    '2026-09-23',
+    '2026-09-30'
+  ]);
+  // Nunca antes da âncora.
+  assert.deepEqual(agendaOccurrencesForMonth(event, '2026-07'), []);
+});
+
+test('agenda: mensal cai no mesmo dia e encolhe para o último dia em meses curtos', () => {
+  const event = agendaEvent({ date: '2026-01-31', recurrence: 'Mensal' });
+  assert.deepEqual(agendaOccurrencesForMonth(event, '2026-01'), ['2026-01-31']);
+  assert.deepEqual(agendaOccurrencesForMonth(event, '2026-02'), ['2026-02-28']);
+  assert.deepEqual(agendaOccurrencesForMonth(event, '2026-04'), ['2026-04-30']);
+});
+
+test('agenda: mapa por data expande recorrentes no mês visível', () => {
+  const events = [
+    agendaEvent({ id: 'semanal', date: '2026-08-05', recurrence: 'Semanal', time: '09:00' }),
+    agendaEvent({ id: 'pontual', date: '2026-08-12', time: '' })
+  ];
+  const map = agendaEventsByDate(events, '2026-08');
+  assert.equal(map.get('2026-08-05').length, 1);
+  // 12/08 tem a ocorrência semanal e o compromisso pontual; dia-todo ('') vem antes de 09:00.
+  const twelfth = map.get('2026-08-12');
+  assert.equal(twelfth.length, 2);
+  assert.equal(twelfth[0].id, 'pontual');
+});
+
+test('projeção: mês típico soma só os recorrentes', () => {
+  const entries = [
+    entry({ id: 'salario', type: 'Receita', value: 5000, recurring: true, startDate: '2026-01-05' }),
+    entry({ id: 'aluguel', type: 'Despesa', value: 1500, recurring: true, startDate: '2026-01-10' }),
+    entry({ id: 'tv', type: 'Despesa', value: 999, recurring: false, startDate: '2026-08-20' })
+  ];
+  const baseline = recurringBaseline(entries, [], '2026-08');
+  assert.equal(baseline.income, 5000);
+  assert.equal(baseline.expense, 1500);
+  assert.equal(baseline.net, 3500);
+  assert.equal(baseline.contributions, 0);
+});
+
+test('projeção: pontuais listam só os não recorrentes dentro do horizonte', () => {
+  const entries = [
+    entry({ id: 'salario', type: 'Receita', value: 5000, recurring: true, startDate: '2026-01-05' }),
+    entry({ id: 'tv', type: 'Despesa', value: 999, recurring: false, startDate: '2026-09-20' }),
+    entry({ id: 'longe', type: 'Despesa', value: 200, recurring: false, startDate: '2030-01-01' })
+  ];
+  const oneOffs = oneOffOccurrences(entries, '2026-08', 12);
+  assert.equal(oneOffs.length, 1);
+  assert.equal(oneOffs[0].id, 'tv');
+  assert.equal(oneOffs[0].month, '2026-09');
 });

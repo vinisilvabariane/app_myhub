@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
@@ -12,9 +13,39 @@ import {
   type TextInputProps,
   View
 } from 'react-native';
-import { COLORS, DISPLAY, RADIUS, SHADOW } from '../theme';
+import { COLORS, DISPLAY, GRADIENTS, RADIUS, RIPPLE, SHADOW } from '../theme';
+
+/**
+ * Preenche o pai com o gradiente da marca (violeta). Fica atrás do conteúdo — o pai só
+ * precisa de `overflow: 'hidden'` e um `borderRadius`. Usado no cartão de saldo, no topo
+ * das telas, nos botões e no FAB.
+ */
+export function Gradient({
+  colors = GRADIENTS.brand,
+  style
+}: {
+  colors?: readonly [string, string, ...string[]];
+  style?: object;
+}) {
+  return (
+    <LinearGradient
+      colors={colors}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={[StyleSheet.absoluteFill, style]}
+      pointerEvents="none"
+    />
+  );
+}
 
 /** Primitivos compartilhados. Toda tela monta a partir daqui para o app parecer um app. */
+
+/** Ripple do Android por superfície. No iOS o `Pressable` cai no realce padrão. */
+export const ripple = {
+  amber: { color: RIPPLE.onAmber, borderless: false },
+  dark: { color: RIPPLE.onDark, borderless: false },
+  icon: { color: RIPPLE.onDark, borderless: true, radius: 22 }
+} as const;
 
 export function Header({
   eyebrow,
@@ -42,6 +73,7 @@ export function Header({
         <Pressable
           style={[styles.headerAction, !actionLabel && styles.headerActionRound]}
           onPress={onAction}
+          android_ripple={ripple.amber}
           accessibilityRole="button"
           accessibilityLabel={actionLabel ?? 'Adicionar'}
         >
@@ -55,6 +87,27 @@ export function Header({
 
 export function Card({ children, style }: { children: ReactNode; style?: object }) {
   return <View style={[styles.card, style]}>{children}</View>;
+}
+
+/**
+ * Card de destaque preenchido com o gradiente da marca (texto em branco). Usado com
+ * parcimônia — só onde vale chamar atenção, como o número-título de uma projeção.
+ */
+export function GradientCard({
+  children,
+  style,
+  colors = GRADIENTS.hero
+}: {
+  children: ReactNode;
+  style?: object;
+  colors?: readonly [string, string, ...string[]];
+}) {
+  return (
+    <View style={[styles.gradientCard, style]}>
+      <Gradient colors={colors} />
+      {children}
+    </View>
+  );
 }
 
 export function Metric({
@@ -163,6 +216,7 @@ export function Segment<T extends string | number>({
               key={String(option.value)}
               style={[styles.choice, active && styles.choiceActive, columns && styles.choiceAuto]}
               onPress={() => onChange(option.value)}
+              android_ripple={active ? ripple.amber : ripple.dark}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
             >
@@ -190,6 +244,7 @@ export function Toggle({
     <Pressable
       style={styles.toggleRow}
       onPress={() => onChange(!value)}
+      android_ripple={ripple.dark}
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
     >
@@ -226,6 +281,7 @@ export function Chips<T extends string | number>({
               key={String(option.value)}
               style={[styles.chip, active && styles.chipActive]}
               onPress={() => onToggle(option.value)}
+              android_ripple={active ? ripple.amber : ripple.dark}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
             >
@@ -254,6 +310,7 @@ export function SecondaryButton({
       style={[styles.secondaryButton, disabled && styles.disabled]}
       onPress={onPress}
       disabled={disabled}
+      android_ripple={ripple.dark}
       accessibilityRole="button"
     >
       {icon ? <Ionicons name={icon} size={15} color={COLORS.ink} /> : null}
@@ -273,12 +330,43 @@ export function PrimaryButton({
 }) {
   return (
     <Pressable
-      style={[styles.primaryWide, disabled && styles.disabled]}
+      style={({ pressed }) => [styles.primaryWide, disabled && styles.disabled, pressed && styles.pressed]}
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
     >
+      <Gradient colors={GRADIENTS.brand} />
       <Text style={styles.primaryButtonText}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/**
+ * Botão de ação flutuante (Material). Fica no canto inferior direito, acima da barra de
+ * abas, como a ação primária "criar" de cada tela. Cantos arredondados estilo M3, ripple
+ * e elevação — o padrão que o Android espera para "adicionar".
+ */
+export function Fab({
+  onPress,
+  icon = 'add',
+  label,
+  accessibilityLabel
+}: {
+  onPress: () => void;
+  icon?: keyof typeof Ionicons.glyphMap;
+  label?: string;
+  accessibilityLabel?: string;
+}) {
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.fab, label ? styles.fabExtended : null, pressed && styles.pressed]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label ?? 'Adicionar'}
+    >
+      <Gradient colors={GRADIENTS.brand} />
+      <Ionicons name={icon} size={26} color={COLORS.pine} />
+      {label ? <Text style={styles.fabLabel}>{label}</Text> : null}
     </Pressable>
   );
 }
@@ -312,7 +400,14 @@ export function EditorSheet({
           <ScrollView contentContainerStyle={styles.sheetPage} keyboardShouldPersistTaps="handled">
             <View style={styles.sheetHeader}>
               <Text style={styles.sheetTitle}>{title}</Text>
-              <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" style={styles.sheetClose}>
+              <Pressable
+                onPress={onClose}
+                hitSlop={12}
+                android_ripple={ripple.icon}
+                accessibilityRole="button"
+                accessibilityLabel="Fechar"
+                style={styles.sheetClose}
+              >
                 <Ionicons name="close" size={20} color={COLORS.ink} />
               </Pressable>
             </View>
@@ -353,7 +448,8 @@ export const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: COLORS.leaf,
     borderRadius: RADIUS.pill,
-    paddingHorizontal: 16
+    paddingHorizontal: 16,
+    overflow: 'hidden'
   },
   headerActionRound: { width: 50, height: 50, borderRadius: 25, paddingHorizontal: 0 },
   headerActionText: { color: COLORS.pine, fontWeight: '800', fontSize: 13 },
@@ -370,11 +466,29 @@ export const styles = StyleSheet.create({
   primaryWide: {
     minHeight: 54,
     marginTop: 10,
-    backgroundColor: COLORS.leaf,
-    borderRadius: RADIUS.md,
+    borderRadius: RADIUS.pill,
     alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
+    overflow: 'hidden'
   },
+  pressed: { opacity: 0.9 },
+  fab: {
+    position: 'absolute',
+    right: 18,
+    bottom: 22,
+    minWidth: 62,
+    height: 62,
+    paddingHorizontal: 18,
+    borderRadius: 22,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    overflow: 'hidden',
+    ...SHADOW.fab
+  },
+  fabExtended: { paddingHorizontal: 22 },
+  fabLabel: { color: COLORS.pine, fontWeight: '800', fontSize: 15 },
   primaryButtonText: { color: COLORS.pine, fontWeight: '800', fontSize: 15 },
   disabled: { opacity: 0.5 },
   card: {
@@ -383,6 +497,13 @@ export const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 12,
     ...SHADOW.card
+  },
+  gradientCard: {
+    borderRadius: RADIUS.xl,
+    padding: 20,
+    marginBottom: 12,
+    overflow: 'hidden',
+    ...SHADOW.raised
   },
   metric: {
     flex: 1,
@@ -393,7 +514,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 15,
     ...SHADOW.card
   },
-  metricLabel: { fontSize: 10, fontWeight: '800', letterSpacing: 0.6, color: COLORS.muted },
+  metricLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 0.6, color: COLORS.muted },
   metricValue: { fontFamily: DISPLAY, fontSize: 22, fontWeight: '800', letterSpacing: -0.6, marginTop: 6 },
   metricHint: { fontSize: 10, color: COLORS.muted, marginTop: 4 },
   badge: { paddingVertical: 4, paddingHorizontal: 9, borderRadius: RADIUS.pill },
@@ -426,11 +547,12 @@ export const styles = StyleSheet.create({
   segmentWrap: { flexWrap: 'wrap' },
   choice: {
     flex: 1,
-    minHeight: 42,
+    minHeight: 44,
     borderRadius: RADIUS.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 10
+    paddingHorizontal: 10,
+    overflow: 'hidden'
   },
   choiceAuto: { flex: 0, flexGrow: 1, flexBasis: '30%' },
   choiceActive: { backgroundColor: COLORS.leaf },
@@ -451,13 +573,14 @@ export const styles = StyleSheet.create({
   checkboxOn: { backgroundColor: COLORS.leaf, borderColor: COLORS.leaf },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
-    minWidth: 46,
-    minHeight: 40,
-    paddingHorizontal: 14,
+    minWidth: 48,
+    minHeight: 44,
+    paddingHorizontal: 16,
     borderRadius: RADIUS.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.sand
+    backgroundColor: COLORS.sand,
+    overflow: 'hidden'
   },
   chipActive: { backgroundColor: COLORS.leaf },
   chipText: { fontSize: 13, fontWeight: '700', color: COLORS.muted },
@@ -471,7 +594,8 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.sand,
-    paddingHorizontal: 12
+    paddingHorizontal: 12,
+    overflow: 'hidden'
   },
   secondaryText: { fontWeight: '700', color: COLORS.ink, fontSize: 14 },
   sheet: { flex: 1, backgroundColor: COLORS.paper },
@@ -485,7 +609,7 @@ export const styles = StyleSheet.create({
     marginBottom: 22
   },
   sheetTitle: { fontFamily: DISPLAY, fontSize: 24, fontWeight: '800', letterSpacing: -0.4, color: COLORS.ink, flex: 1 },
-  sheetClose: { width: 38, height: 38, borderRadius: 19, backgroundColor: COLORS.sand, alignItems: 'center', justifyContent: 'center' },
+  sheetClose: { width: 40, height: 40, borderRadius: 20, backgroundColor: COLORS.sand, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   page: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 18, paddingTop: 8, paddingBottom: 40 },
   row: { flexDirection: 'row', gap: 10 },
   metricsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 6 }

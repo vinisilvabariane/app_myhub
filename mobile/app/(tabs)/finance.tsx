@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Entry, EntryType } from '../../src/db/schema';
 import { EntrySheet } from '../../src/components/EntrySheet';
 import { PeriodPicker, type PeriodSelection } from '../../src/components/PeriodPicker';
-import { Badge, Empty, Header, Metric, SectionTitle, styles as ui } from '../../src/components/ui';
+import { Badge, Empty, GradientCard, Metric, SectionTitle, ripple, styles as ui } from '../../src/components/ui';
+import { WaveHeader } from '../../src/components/WaveHeader';
 import { normalizePeriod } from '../../src/domain/period';
 import type { Occurrence } from '../../src/domain/recurrence';
 import { useAction } from '../../src/hooks/useAction';
@@ -14,7 +15,7 @@ import { useFinanceView } from '../../src/hooks/useFinanceView';
 import { currentMonth, formatShortDate, WEEKDAY_LABELS, parseWeekdays } from '../../src/lib/dates';
 import { formatMoney } from '../../src/lib/money';
 import { deleteEntry } from '../../src/repo/entries';
-import { COLORS, RADIUS, SHADOW } from '../../src/theme';
+import { COLORS, DISPLAY, RADIUS, SHADOW } from '../../src/theme';
 
 export default function FinanceScreen() {
   const insets = useSafeAreaInsets();
@@ -64,34 +65,35 @@ export default function FinanceScreen() {
 
   return (
     <View style={local.screen}>
+      <WaveHeader kicker="VISÃO DO MÊS" title="Finanças" />
       <FlatList
+        style={local.flex}
         data={occurrences}
         keyExtractor={item => `${item.id}-${item.occurrenceDate}`}
-        contentContainerStyle={[
-          ui.page,
-          { paddingTop: Math.max(insets.top, 14), paddingBottom: 40 + insets.bottom }
-        ]}
+        contentContainerStyle={[ui.page, { paddingTop: 16, paddingBottom: 40 + insets.bottom }]}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View>
-            <Header
-              eyebrow="VISÃO DO MÊS"
-              title="Finanças"
-              subtitle="Registre uma vez e acompanhe o que entra, sai e fica livre."
-            />
-
             <View style={local.actionRow}>
-              <Pressable style={local.actionExpense} onPress={() => openNew('Despesa')}>
+              <Pressable style={local.actionExpense} onPress={() => openNew('Despesa')} android_ripple={ripple.dark}>
                 <Ionicons name="arrow-down" size={17} color={COLORS.coral} />
                 <Text style={local.actionExpenseText}>Nova despesa</Text>
               </Pressable>
-              <Pressable style={local.actionIncome} onPress={() => openNew('Receita')}>
+              <Pressable style={local.actionIncome} onPress={() => openNew('Receita')} android_ripple={ripple.amber}>
                 <Ionicons name="arrow-up" size={17} color="#fff" />
                 <Text style={local.actionText}>Novo ganho</Text>
               </Pressable>
             </View>
 
             <PeriodPicker selection={selection} period={period} onChange={setSelection} />
+
+            <GradientCard>
+              <Text style={local.balanceLabel}>SALDO LIVRE NO PERÍODO</Text>
+              <Text style={local.balanceValue} numberOfLines={1} adjustsFontSizeToFit>
+                {formatMoney(view.summary.balance)}
+              </Text>
+              <Text style={local.balanceNote}>Entradas menos saídas e aportes programados.</Text>
+            </GradientCard>
 
             <View style={ui.metricsRow}>
               <Metric label="entradas" value={formatMoney(view.summary.income)} color={COLORS.green} />
@@ -104,17 +106,11 @@ export default function FinanceScreen() {
                 color={COLORS.sky}
                 hint="programados no período"
               />
-              <Metric
-                label="saldo livre"
-                value={formatMoney(view.summary.balance)}
-                color={view.summary.balance >= 0 ? COLORS.ink : COLORS.coral}
-                hint="depois dos aportes"
-              />
             </View>
 
             <View style={local.links}>
               <Link href="/reserves" asChild>
-                <Pressable style={local.link}>
+                <Pressable style={local.link} android_ripple={ripple.dark}>
                   <View style={local.linkIcon}><Ionicons name="shield-checkmark-outline" size={18} color={COLORS.sky} /></View>
                   <View style={ui.headerText}>
                     <Text style={local.linkTitle}>Reservas</Text>
@@ -125,7 +121,7 @@ export default function FinanceScreen() {
               </Link>
               <View style={local.linkDivider} />
               <Link href="/analytics" asChild>
-                <Pressable style={local.link}>
+                <Pressable style={local.link} android_ripple={ripple.dark}>
                   <View style={local.linkIcon}><Ionicons name="trending-up-outline" size={18} color={COLORS.leaf} /></View>
                   <View style={ui.headerText}>
                     <Text style={local.linkTitle}>Análises e projeção</Text>
@@ -183,7 +179,7 @@ function OccurrenceRow({
   const repeat = recurrenceLabel(occurrence);
 
   return (
-    <Pressable style={local.row} onPress={() => onEdit(occurrence)}>
+    <Pressable style={local.row} onPress={() => onEdit(occurrence)} android_ripple={ripple.dark}>
       <View style={[local.mark, { backgroundColor: income ? 'rgba(86,201,138,0.15)' : 'rgba(255,107,92,0.15)' }]}>
         <Ionicons
           name={income ? 'arrow-up' : 'arrow-down'}
@@ -221,26 +217,32 @@ function OccurrenceRow({
 
 const local = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.paper },
+  flex: { flex: 1 },
+  balanceLabel: { color: 'rgba(255,255,255,0.85)', fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
+  balanceValue: { color: '#FFFFFF', fontFamily: DISPLAY, fontSize: 34, fontWeight: '800', letterSpacing: -1, marginTop: 8 },
+  balanceNote: { color: 'rgba(255,255,255,0.82)', fontSize: 12, marginTop: 8 },
   actionRow: { flexDirection: 'row', gap: 10, marginBottom: 16 },
   actionExpense: {
     flex: 1,
-    minHeight: 50,
+    minHeight: 52,
     flexDirection: 'row',
     gap: 7,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.sand,
-    borderRadius: RADIUS.md
+    borderRadius: RADIUS.md,
+    overflow: 'hidden'
   },
   actionIncome: {
     flex: 1,
-    minHeight: 50,
+    minHeight: 52,
     flexDirection: 'row',
     gap: 7,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.green,
-    borderRadius: RADIUS.md
+    borderRadius: RADIUS.md,
+    overflow: 'hidden'
   },
   actionText: { color: COLORS.pine, fontWeight: '800', fontSize: 14 },
   actionExpenseText: { color: COLORS.coral, fontWeight: '800', fontSize: 14 },
@@ -263,6 +265,7 @@ const local = StyleSheet.create({
     marginBottom: 10,
     borderRadius: RADIUS.md,
     backgroundColor: COLORS.card,
+    overflow: 'hidden',
     ...SHADOW.card
   },
   mark: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },

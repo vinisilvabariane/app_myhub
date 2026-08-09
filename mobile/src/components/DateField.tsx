@@ -1,9 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { createElement, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { formatLongDate, parseIsoDate, toIsoDate } from '../lib/dates';
-import { COLORS } from '../theme';
-import { styles } from './ui';
+import { COLORS, RADIUS } from '../theme';
+import { ripple, styles } from './ui';
 
 /**
  * Datas-somente entram pelo seletor nativo e saem sempre como `YYYY-MM-DD`. A conversao
@@ -43,11 +44,13 @@ export function DateField({
           </View>
           {clearable && value ? (
             <Pressable
-              style={[styles.secondaryButton, dateStyles.clear]}
+              style={dateStyles.clearIcon}
               onPress={() => onChange('')}
+              android_ripple={ripple.dark}
               accessibilityRole="button"
+              accessibilityLabel="Limpar data"
             >
-              <Text style={styles.secondaryText}>Limpar</Text>
+              <Ionicons name="close" size={18} color={COLORS.muted} />
             </Pressable>
           ) : null}
         </View>
@@ -71,11 +74,13 @@ export function DateField({
         </Pressable>
         {clearable && value ? (
           <Pressable
-            style={[styles.secondaryButton, dateStyles.clear]}
+            style={dateStyles.clearIcon}
             onPress={() => onChange('')}
+            android_ripple={ripple.dark}
             accessibilityRole="button"
+            accessibilityLabel="Limpar data"
           >
-            <Text style={styles.secondaryText}>Limpar</Text>
+            <Ionicons name="close" size={18} color={COLORS.muted} />
           </Pressable>
         ) : null}
       </View>
@@ -103,7 +108,15 @@ export function DateField({
 
 const dateStyles = {
   button: { justifyContent: 'center' as const, flex: 1 },
-  clear: { flex: 0, paddingHorizontal: 14 },
+  clearIcon: {
+    width: 50,
+    minHeight: 50,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.sand,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    overflow: 'hidden' as const
+  },
   value: { color: COLORS.ink, fontSize: 15 },
   placeholder: { color: COLORS.muted },
   webWrap: { flex: 1, justifyContent: 'center' as const, paddingVertical: 0 },

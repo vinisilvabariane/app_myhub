@@ -10,20 +10,6 @@
       "breakpoints": true
     },
     {
-      "idx": 1,
-      "version": "6",
-      "when": 1786029539926,
-      "tag": "0001_import_legacy_entries",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "6",
-      "when": 1786035157131,
-      "tag": "0002_import_legacy_entries_retry",
-      "breakpoints": true
-    },
-    {
       "idx": 3,
       "version": "6",
       "when": 1786148047296,
@@ -35,6 +21,13 @@
       "version": "6",
       "when": 1786148735038,
       "tag": "0004_pretty_shape",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1786300000000,
+      "tag": "0005_notes_and_reviews",
       "breakpoints": true
     }
   ]

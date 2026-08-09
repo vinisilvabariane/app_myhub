@@ -4,7 +4,7 @@ import { formatMonthLabel } from '../lib/dates';
 import { RANGE_MONTHS, type Period, type RangeMonths } from '../domain/period';
 import { COLORS, RADIUS } from '../theme';
 import { DateField, MonthField } from './DateField';
-import { Segment, styles } from './ui';
+import { Segment, ripple, styles } from './ui';
 
 /**
  * Porte do filtro de periodo da pagina Analises: mes, intervalos prontos de 1/3/6/12
@@ -29,7 +29,7 @@ export function PeriodPicker({
 
   return (
     <View>
-      <Pressable style={pickerStyles.summary} onPress={() => setOpen(current => !current)}>
+      <Pressable style={pickerStyles.summary} onPress={() => setOpen(current => !current)} android_ripple={ripple.dark}>
         <View style={styles.headerText}>
           <Text style={pickerStyles.label}>PERÍODO</Text>
           <Text style={pickerStyles.value}>
@@ -116,7 +116,8 @@ const pickerStyles = {
     borderRadius: RADIUS.md,
     paddingVertical: 14,
     paddingHorizontal: 16,
-    marginBottom: 10
+    marginBottom: 10,
+    overflow: 'hidden' as const
   },
   label: { fontSize: 11, fontWeight: '600' as const, color: COLORS.muted },
   value: { fontSize: 15, fontWeight: '700' as const, color: COLORS.ink, marginTop: 3 },

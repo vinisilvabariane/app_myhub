@@ -3,8 +3,10 @@ import { useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Reserve } from '../src/db/schema';
+import { Ionicons } from '@expo/vector-icons';
 import { ReserveSheet } from '../src/components/ReserveSheet';
-import { Empty, Header, Metric, styles as ui } from '../src/components/ui';
+import { Empty, Metric, ripple, styles as ui } from '../src/components/ui';
+import { WaveHeader, waveHeaderButton } from '../src/components/WaveHeader';
 import type { ReserveWithBalance } from '../src/domain/finance';
 import { normalizePeriod } from '../src/domain/period';
 import { useAction } from '../src/hooks/useAction';
@@ -38,25 +40,30 @@ export default function ReservesScreen() {
       ]
     );
 
+  const openNew = () => {
+    setEditing(null);
+    setSheetOpen(true);
+  };
+
   return (
     <View style={local.screen}>
+      <WaveHeader
+        kicker="DINHEIRO PROTEGIDO"
+        title="Reservas"
+        onBack={() => router.back()}
+        right={
+          <Pressable style={waveHeaderButton} android_ripple={ripple.amber} onPress={openNew} accessibilityLabel="Nova reserva">
+            <Ionicons name="add" size={24} color="#fff" />
+          </Pressable>
+        }
+      />
       <FlatList
+        style={local.flex}
         data={view.reserves}
         keyExtractor={item => item.id}
-        contentContainerStyle={[ui.page, { paddingBottom: 40 + insets.bottom }]}
+        contentContainerStyle={[ui.page, { paddingTop: 16, paddingBottom: 40 + insets.bottom }]}
         ListHeaderComponent={
           <View>
-            <Header
-              eyebrow="DINHEIRO PROTEGIDO"
-              title="Reservas"
-              subtitle="Metas, aportes e histórico do que você está construindo."
-              actionLabel="Nova"
-              onAction={() => {
-                setEditing(null);
-                setSheetOpen(true);
-              }}
-            />
-
             <View style={ui.metricsRow}>
               <Metric label="total guardado" value={formatMoney(view.summary.saved)} color={COLORS.blue} />
               <Metric
@@ -161,6 +168,7 @@ function ReserveCard({
 
 const local = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.paper },
+  flex: { flex: 1 },
   note: { color: COLORS.muted, fontSize: 12, lineHeight: 17, marginTop: 12, marginBottom: 8 },
   card: {
     backgroundColor: COLORS.card,

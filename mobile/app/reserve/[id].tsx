@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Movement } from '../../src/db/schema';
 import { MovementSheet } from '../../src/components/MovementSheet';
-import { Empty, Header, Metric, SectionTitle, styles as ui } from '../../src/components/ui';
+import { Empty, Metric, SectionTitle, ripple, styles as ui } from '../../src/components/ui';
+import { WaveHeader, waveHeaderButton } from '../../src/components/WaveHeader';
 import { normalizePeriod } from '../../src/domain/period';
 import { useAction } from '../../src/hooks/useAction';
 import { useFinanceView } from '../../src/hooks/useFinanceView';
@@ -16,6 +17,7 @@ import { COLORS, RADIUS, SHADOW } from '../../src/theme';
 
 export default function ReserveDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const period = useMemo(() => normalizePeriod({ mode: 'month', month: currentMonth() }), []);
   const { view, ready } = useFinanceView(period);
@@ -27,6 +29,7 @@ export default function ReserveDetailScreen() {
   if (!reserve) {
     return (
       <View style={local.screen}>
+        <WaveHeader kicker="RESERVA" title="Movimentações" onBack={() => router.back()} />
         {ready ? (
           <Empty title="Reserva não encontrada" text="Ela pode ter sido excluída em outra tela." />
         ) : null}
@@ -50,21 +53,23 @@ export default function ReserveDetailScreen() {
 
   return (
     <View style={local.screen}>
+      <WaveHeader
+        kicker={reserve.category}
+        title={reserve.name}
+        onBack={() => router.back()}
+        right={
+          <Pressable style={waveHeaderButton} android_ripple={ripple.amber} onPress={() => setSheetOpen(true)} accessibilityLabel="Nova movimentação">
+            <Ionicons name="swap-vertical" size={22} color="#fff" />
+          </Pressable>
+        }
+      />
       <FlatList
+        style={local.flex}
         data={reserve.movements}
         keyExtractor={item => item.id}
-        contentContainerStyle={[ui.page, { paddingBottom: 40 + insets.bottom }]}
+        contentContainerStyle={[ui.page, { paddingTop: 16, paddingBottom: 40 + insets.bottom }]}
         ListHeaderComponent={
           <View>
-            <Header
-              eyebrow={reserve.category}
-              title={reserve.name}
-              subtitle="Acompanhe cada entrada e retirada desta reserva."
-              actionLabel="Mover"
-              actionIcon="swap-vertical"
-              onAction={() => setSheetOpen(true)}
-            />
-
             <View style={ui.metricsRow}>
               <Metric label="saldo atual" value={formatMoney(reserve.balance)} color={COLORS.sky} />
               {reserve.goal > 0 ? (
@@ -140,6 +145,7 @@ function MovementRow({ movement, onDelete }: { movement: Movement; onDelete: () 
 
 const local = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.paper },
+  flex: { flex: 1 },
   note: { color: COLORS.muted, fontSize: 12, lineHeight: 17, marginTop: 12 },
   row: {
     flexDirection: 'row',

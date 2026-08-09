@@ -71,7 +71,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ToastProvider>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <Stack
           screenOptions={{
             headerStyle: { backgroundColor: COLORS.paper },
@@ -83,9 +83,10 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="reserves" options={{ title: 'Reservas' }} />
-          <Stack.Screen name="reserve/[id]" options={{ title: 'Movimentações' }} />
-          <Stack.Screen name="analytics" options={{ title: 'Análises' }} />
+          <Stack.Screen name="reserves" options={{ headerShown: false }} />
+          <Stack.Screen name="reserve/[id]" options={{ headerShown: false }} />
+          <Stack.Screen name="analytics" options={{ headerShown: false }} />
+          <Stack.Screen name="notifications" options={{ headerShown: false }} />
         </Stack>
       </ToastProvider>
     </SafeAreaProvider>

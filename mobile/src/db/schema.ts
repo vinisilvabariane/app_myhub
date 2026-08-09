@@ -20,7 +20,7 @@ export const TASK_CATEGORIES = ['Pessoal', 'Casa'] as const;
 export const TASK_RECURRENCES = ['Não repete', 'Semanal', 'Mensal'] as const;
 export const AGENDA_CATEGORIES = ['Pessoal', 'Trabalho', 'Saúde', 'Casa', 'Outro'] as const;
 export const AGENDA_RECURRENCES = ['Não repete', 'Semanal', 'Mensal'] as const;
-export const JOURNAL_MOODS = ['Ótimo', 'Bem', 'Neutro', 'Difícil'] as const;
+export const REVIEW_KINDS = ['Filme', 'Livro'] as const;
 
 export type EntryType = (typeof ENTRY_TYPES)[number];
 export type RecurrenceFrequency = (typeof RECURRENCE_FREQUENCIES)[number];
@@ -31,7 +31,7 @@ export type TaskCategory = (typeof TASK_CATEGORIES)[number];
 export type TaskRecurrence = (typeof TASK_RECURRENCES)[number];
 export type AgendaCategory = (typeof AGENDA_CATEGORIES)[number];
 export type AgendaRecurrence = (typeof AGENDA_RECURRENCES)[number];
-export type JournalMood = (typeof JOURNAL_MOODS)[number];
+export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
 /** Aba `Financeiro_Lancamentos`. */
 export const entries = sqliteTable(
@@ -125,19 +125,40 @@ export const agendaEvents = sqliteTable(
   table => [index('agenda_events_date_idx').on(table.date)]
 );
 
-/** Registros pessoais do Diário. */
-export const journalEntries = sqliteTable(
-  'journal_entries',
+/**
+ * Bloco de notas: cada nota é um texto livre e/ou uma lista marcável (estilo lista de
+ * mercado). Os itens da checklist ficam como JSON em `items` — ver `NoteItem` em
+ * `repo/notes.ts` — porque a quantidade varia por nota e não vale uma tabela filha.
+ */
+export const notes = sqliteTable(
+  'notes',
   {
     id: text('id').primaryKey(),
-    date: text('date').notNull(),
-    mood: text('mood').$type<JournalMood>().notNull().default('Neutro'),
     title: text('title').notNull().default(''),
-    content: text('content').notNull(),
+    body: text('body').notNull().default(''),
+    /** `[{ id, text, done }]` serializado. String vazia/`[]` = nota sem checklist. */
+    items: text('items').notNull().default('[]'),
+    pinned: integer('pinned', { mode: 'boolean' }).notNull().default(false),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull()
   },
-  table => [index('journal_entries_date_idx').on(table.date)]
+  table => [index('notes_updated_idx').on(table.updatedAt)]
+);
+
+/** Avaliações de filmes e livros: nota de 0 a 10, descrição e resumo. */
+export const reviews = sqliteTable(
+  'reviews',
+  {
+    id: text('id').primaryKey(),
+    kind: text('kind').$type<ReviewKind>().notNull().default('Filme'),
+    title: text('title').notNull(),
+    description: text('description').notNull().default(''),
+    rating: real('rating').notNull().default(0),
+    summary: text('summary').notNull().default(''),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull()
+  },
+  table => [index('reviews_kind_idx').on(table.kind)]
 );
 
 /** Aba `Pessoas`. */
@@ -159,7 +180,9 @@ export type Task = typeof tasks.$inferSelect;
 export type NewTask = typeof tasks.$inferInsert;
 export type AgendaEvent = typeof agendaEvents.$inferSelect;
 export type NewAgendaEvent = typeof agendaEvents.$inferInsert;
-export type JournalEntry = typeof journalEntries.$inferSelect;
-export type NewJournalEntry = typeof journalEntries.$inferInsert;
+export type Note = typeof notes.$inferSelect;
+export type NewNote = typeof notes.$inferInsert;
+export type Review = typeof reviews.$inferSelect;
+export type NewReview = typeof reviews.$inferInsert;
 export type Person = typeof people.$inferSelect;
 export type NewPerson = typeof people.$inferInsert;

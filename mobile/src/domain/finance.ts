@@ -1,4 +1,4 @@
-import type { Entry, Movement, Reserve } from '../db/schema';
+import type { Entry, EntryType, Movement, Reserve } from '../db/schema';
 import { addMonths, lastDateOfMonth } from '../lib/dates';
 import { roundMoney, sumMoney } from '../lib/money';
 import type { Period } from './period';
@@ -56,11 +56,32 @@ export type ProjectionMonth = {
   reserveBalance: number;
 };
 
+/** O "mês típico": só o que se repete todo mês. Mostrado uma vez, em vez de 60 barras iguais. */
+export type RecurringBaseline = {
+  income: number;
+  expense: number;
+  contributions: number;
+  net: number;
+};
+
+/** Um lançamento pontual (não recorrente) que cai dentro do horizonte projetado. */
+export type OneOffOccurrence = {
+  id: string;
+  occurrenceDate: string;
+  month: string;
+  type: EntryType;
+  description: string;
+  category: string;
+  value: number;
+};
+
 export type FinanceAnalytics = {
   incomeByCategory: CategoryTotal[];
   expenseByCategory: CategoryTotal[];
   projection: ProjectionMonth[];
   scheduledMonthlyContributions: number;
+  recurringBaseline: RecurringBaseline;
+  oneOffs: OneOffOccurrence[];
 };
 
 export type FinanceSummary = {
@@ -160,6 +181,58 @@ export function sumByCategory(occurrences: readonly Occurrence[]): CategoryTotal
     .sort((a, b) => b.value - a.value);
 }
 
+/**
+ * O que se repete num mes tipico: soma so os lancamentos recorrentes no mes escolhido e
+ * aplica a cascata de aportes sobre a sobra. E a base fixa da projecao — mostrada uma vez
+ * para nao virar 60 barras iguais.
+ */
+export function recurringBaseline(
+  entries: readonly Entry[],
+  reserves: readonly ReserveWithBalance[],
+  month: string
+): RecurringBaseline {
+  const occurrences = entries
+    .filter(entry => entry.recurring)
+    .flatMap(entry => occurrencesForMonth(entry, month));
+  const income = sumOccurrences(occurrences, 'Receita');
+  const expense = sumOccurrences(occurrences, 'Despesa');
+  const net = roundMoney(income - expense);
+
+  let available = Math.max(net, 0);
+  const contributions = reserves.reduce((sum, reserve) => {
+    const contribution = available >= reserve.monthlyContribution ? reserve.monthlyContribution : 0;
+    available = roundMoney(available - contribution);
+    return roundMoney(sum + contribution);
+  }, 0);
+
+  return { income, expense, contributions, net };
+}
+
+/** Lancamentos pontuais (nao recorrentes) do mes escolhido ate `months` meses a frente. */
+export function oneOffOccurrences(
+  entries: readonly Entry[],
+  startMonth: string,
+  months: number
+): OneOffOccurrence[] {
+  const lastMonth = addMonths(startMonth, Math.max(months - 1, 0));
+  return entries
+    .filter(entry => !entry.recurring)
+    .map(entry => ({ entry, month: entry.startDate.slice(0, 7) }))
+    .filter(({ month }) => month >= startMonth && month <= lastMonth)
+    .map(({ entry, month }) => ({
+      id: entry.id,
+      occurrenceDate: entry.startDate,
+      month,
+      type: entry.type,
+      description: entry.description,
+      category: entry.category,
+      value: entry.value
+    }))
+    .sort(
+      (a, b) => a.occurrenceDate.localeCompare(b.occurrenceDate) || a.description.localeCompare(b.description)
+    );
+}
+
 /** Porte de `buildAnalytics_`. Projeta `PROJECTION_MONTHS` meses inteiros a partir do mes escolhido. */
 export function buildAnalytics(
   entries: readonly Entry[],
@@ -208,7 +281,9 @@ export function buildAnalytics(
     projection,
     scheduledMonthlyContributions: roundMoney(
       reserves.reduce((sum, reserve) => sum + reserve.monthlyContribution, 0)
-    )
+    ),
+    recurringBaseline: recurringBaseline(entries, reserves, selectedMonth),
+    oneOffs: oneOffOccurrences(entries, selectedMonth, PROJECTION_MONTHS)
   };
 }
 

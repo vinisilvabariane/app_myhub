@@ -1,9 +1,12 @@
 import { db } from '../db/client';
 import {
+  agendaEvents,
   entries,
   movements,
+  notes,
   people,
   reserves,
+  reviews,
   tasks,
   TASK_CATEGORIES,
   TASK_PRIORITIES,
@@ -385,4 +388,115 @@ export async function exportPeopleCsv(): Promise<string> {
     ['ID', 'Nome', 'Cor', 'Ativo', 'CriadoEm'],
     rows.map(row => [row.id, row.name, row.color, row.active ? 'Sim' : 'Não', row.createdAt])
   );
+}
+
+/**
+ * Backup completo do app em um unico CSV.
+ *
+ * Em vez de um arquivo por aba, uma linha por registro: a coluna `Tabela` diz de qual
+ * modulo ele e e `Dados` guarda a linha inteira como JSON. Isso captura TODOS os campos
+ * de TODOS os modulos (inclusive agenda, notas e resenhas) sem uma coluna por campo, e
+ * volta identico na restauracao — o objetivo de "um arquivo, o app inteiro".
+ *
+ * A ordem importa: `reserves` antes de `movements` para a chave estrangeira fechar na
+ * restauracao.
+ */
+const BACKUP_TABLES = [
+  ['entries', entries],
+  ['reserves', reserves],
+  ['movements', movements],
+  ['tasks', tasks],
+  ['people', people],
+  ['agendaEvents', agendaEvents],
+  ['notes', notes],
+  ['reviews', reviews]
+] as const;
+
+const BACKUP_LABELS: Record<string, string> = {
+  entries: 'Lançamentos',
+  reserves: 'Reservas',
+  movements: 'Movimentações',
+  tasks: 'Tarefas',
+  people: 'Pessoas',
+  agendaEvents: 'Agenda',
+  notes: 'Notas',
+  reviews: 'Resenhas'
+};
+
+export async function exportFullBackupCsv(): Promise<string> {
+  const rows: unknown[][] = [];
+  for (const [key, table] of BACKUP_TABLES) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- tabela genérica, uma coluna JSON por linha
+    const records = (await db.select().from(table as any)) as Record<string, unknown>[];
+    for (const record of records) rows.push([key, JSON.stringify(record)]);
+  }
+  return toCsv(['Tabela', 'Dados'], rows);
+}
+
+export type FullBackupResult = { imported: number; skipped: number; tables: number };
+
+export async function importFullBackupCsv(text: string): Promise<FullBackupResult> {
+  const table = parseCsv(text);
+  if (!hasColumns(table.header, 'Tabela', 'Dados')) {
+    throw new Error('Este CSV não é um backup completo do app.');
+  }
+
+  // Agrupa por modulo primeiro para inserir na ordem certa (reservas antes de movimentacoes),
+  // independentemente da ordem das linhas no arquivo.
+  const byTable = new Map<string, Record<string, unknown>[]>();
+  let skipped = 0;
+  for (const row of table.rows) {
+    const get = rowReader(table.header, row);
+    const key = get('Tabela');
+    const json = get('Dados');
+    if (!BACKUP_LABELS[key] || !json) {
+      skipped += 1;
+      continue;
+    }
+    try {
+      const record = JSON.parse(json) as Record<string, unknown>;
+      if (!record || typeof record !== 'object' || !record.id) {
+        skipped += 1;
+        continue;
+      }
+      const list = byTable.get(key) ?? [];
+      list.push(record);
+      byTable.set(key, list);
+    } catch {
+      skipped += 1;
+    }
+  }
+
+  let imported = 0;
+  const usedTables = new Set<string>();
+  for (const [key, target] of BACKUP_TABLES) {
+    for (const record of byTable.get(key) ?? []) {
+      // Upsert genérico por ID: a tabela varia por linha, então o tipo exato não dá para amarrar.
+      const insert = db.insert(target as never).values(record as never);
+      await insert.onConflictDoUpdate({
+        target: (target as unknown as { id: never }).id,
+        set: { ...record, id: undefined } as never
+      });
+      imported += 1;
+      usedTables.add(key);
+    }
+  }
+
+  return { imported, skipped, tables: usedTables.size };
+}
+
+/** Ponto único de importação: reconhece o backup completo e cai no import de planilha antiga. */
+export async function importCsv(text: string): Promise<{ message: string }> {
+  const table = parseCsv(text);
+  if (!table.header.length) throw new Error('O arquivo está vazio ou não tem cabeçalho.');
+
+  if (hasColumns(table.header, 'Tabela', 'Dados')) {
+    const result = await importFullBackupCsv(text);
+    const skipped = result.skipped ? `, ${result.skipped} ignorado(s)` : '';
+    return { message: `Backup restaurado: ${result.imported} registro(s) em ${result.tables} módulo(s)${skipped}.` };
+  }
+
+  const result = await importSheetCsv(text);
+  const skipped = result.skipped ? ` · ${result.skipped} ignorada(s)` : '';
+  return { message: `${SHEET_LABELS[result.kind]}: ${result.imported} importada(s)${skipped}.` };
 }
