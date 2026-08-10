@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Meu ERP",
+    "name": "myhub",
     "slug": "meu-erp",
-    "scheme": "meuerp",
+    "scheme": "myhub",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/logo.png",
     "userInterfaceStyle": "light",
     "plugins": [
       [
@@ -19,6 +19,22 @@
       ],
       "expo-sqlite",
       "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#FFFFFF",
+          "image": "./assets/logo.png",
+          "imageWidth": 180,
+          "resizeMode": "contain"
+        }
+      ],
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false,
+          "style": "dark"
+        }
+      ],
       "@react-native-community/datetimepicker"
     ],
     "experiments": {
@@ -30,17 +46,13 @@
     },
     "android": {
       "package": "com.viniciusbsilva.meuerp",
-      "versionCode": 1,
-      "adaptiveIcon": {
-        "backgroundColor": "#0B0C0E",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
-      },
+      "versionCode": 4,
+      "icon": "./assets/logo.png",
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "bundler": "metro",
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/logo.png"
     },
     "extra": {
       "router": {

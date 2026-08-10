@@ -20,7 +20,6 @@ export const TASK_CATEGORIES = ['Pessoal', 'Casa'] as const;
 export const TASK_RECURRENCES = ['Não repete', 'Semanal', 'Mensal'] as const;
 export const AGENDA_CATEGORIES = ['Pessoal', 'Trabalho', 'Saúde', 'Casa', 'Outro'] as const;
 export const AGENDA_RECURRENCES = ['Não repete', 'Semanal', 'Mensal'] as const;
-export const REVIEW_KINDS = ['Filme', 'Livro'] as const;
 
 export type EntryType = (typeof ENTRY_TYPES)[number];
 export type RecurrenceFrequency = (typeof RECURRENCE_FREQUENCIES)[number];
@@ -31,7 +30,6 @@ export type TaskCategory = (typeof TASK_CATEGORIES)[number];
 export type TaskRecurrence = (typeof TASK_RECURRENCES)[number];
 export type AgendaCategory = (typeof AGENDA_CATEGORIES)[number];
 export type AgendaRecurrence = (typeof AGENDA_RECURRENCES)[number];
-export type ReviewKind = (typeof REVIEW_KINDS)[number];
 
 /** Aba `Financeiro_Lancamentos`. */
 export const entries = sqliteTable(
@@ -146,21 +144,6 @@ export const notes = sqliteTable(
 );
 
 /** Avaliações de filmes e livros: nota de 0 a 10, descrição e resumo. */
-export const reviews = sqliteTable(
-  'reviews',
-  {
-    id: text('id').primaryKey(),
-    kind: text('kind').$type<ReviewKind>().notNull().default('Filme'),
-    title: text('title').notNull(),
-    description: text('description').notNull().default(''),
-    rating: real('rating').notNull().default(0),
-    summary: text('summary').notNull().default(''),
-    createdAt: text('created_at').notNull(),
-    updatedAt: text('updated_at').notNull()
-  },
-  table => [index('reviews_kind_idx').on(table.kind)]
-);
-
 /** Aba `Pessoas`. */
 export const people = sqliteTable('people', {
   id: text('id').primaryKey(),
@@ -182,7 +165,5 @@ export type AgendaEvent = typeof agendaEvents.$inferSelect;
 export type NewAgendaEvent = typeof agendaEvents.$inferInsert;
 export type Note = typeof notes.$inferSelect;
 export type NewNote = typeof notes.$inferInsert;
-export type Review = typeof reviews.$inferSelect;
-export type NewReview = typeof reviews.$inferInsert;
 export type Person = typeof people.$inferSelect;
 export type NewPerson = typeof people.$inferInsert;

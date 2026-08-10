@@ -62,7 +62,7 @@ export default function SettingsScreen() {
           <View style={ui.headerText}>
             <Text style={local.cardTitle}>Exportar tudo em um arquivo</Text>
             <Text style={local.text}>
-              Gera um único CSV com finanças, reservas, agenda, tarefas, notas e resenhas — tudo o que está no app.
+              Gera um único CSV com finanças, reservas, agenda, tarefas e notas — tudo o que está no app.
             </Text>
           </View>
         </View>

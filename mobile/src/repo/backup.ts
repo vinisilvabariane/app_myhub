@@ -6,7 +6,6 @@ import {
   notes,
   people,
   reserves,
-  reviews,
   tasks,
   TASK_CATEGORIES,
   TASK_PRIORITIES,
@@ -395,7 +394,7 @@ export async function exportPeopleCsv(): Promise<string> {
  *
  * Em vez de um arquivo por aba, uma linha por registro: a coluna `Tabela` diz de qual
  * modulo ele e e `Dados` guarda a linha inteira como JSON. Isso captura TODOS os campos
- * de TODOS os modulos (inclusive agenda, notas e resenhas) sem uma coluna por campo, e
+ * de TODOS os modulos (inclusive agenda e notas) sem uma coluna por campo, e
  * volta identico na restauracao — o objetivo de "um arquivo, o app inteiro".
  *
  * A ordem importa: `reserves` antes de `movements` para a chave estrangeira fechar na
@@ -408,8 +407,7 @@ const BACKUP_TABLES = [
   ['tasks', tasks],
   ['people', people],
   ['agendaEvents', agendaEvents],
-  ['notes', notes],
-  ['reviews', reviews]
+  ['notes', notes]
 ] as const;
 
 const BACKUP_LABELS: Record<string, string> = {
@@ -419,8 +417,7 @@ const BACKUP_LABELS: Record<string, string> = {
   tasks: 'Tarefas',
   people: 'Pessoas',
   agendaEvents: 'Agenda',
-  notes: 'Notas',
-  reviews: 'Resenhas'
+  notes: 'Notas'
 };
 
 export async function exportFullBackupCsv(): Promise<string> {

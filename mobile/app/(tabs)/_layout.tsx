@@ -67,13 +67,6 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="reviews"
-        options={{
-          title: 'Resenhas',
-          tabBarIcon: ({ color, focused }) => <TabIcon name="star-outline" color={color} focused={focused} />
-        }}
-      />
-      <Tabs.Screen
         name="settings"
         options={{
           title: 'Ajustes',
