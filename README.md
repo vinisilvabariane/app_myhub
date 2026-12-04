@@ -1,51 +1,47 @@
 # Personal ERP
 
-Sistema pessoal de finanças e tarefas. O aplicativo ativo é o **mobile React Native**, com banco SQLite local. Os apps Google Apps Script ficam no repositório como origem dos dados e alternativa web.
+Sistema pessoal de finanças e tarefas. O aplicativo ativo é o **mobile Android nativo** (Kotlin + Jetpack Compose), com banco SQLite local. Os apps Google Apps Script ficam no repositório como origem dos dados e alternativa web.
 
 ## Estrutura
 
 ```text
-mobile/          Aplicativo React Native (Expo SDK 57) — banco SQLite local
-apps/hub/        Apps Script: portal de entrada dos apps web
-apps/finance/    Apps Script: ganhos, despesas, reservas e projeções
-apps/tasks/      Apps Script: tarefas pessoais e da casa
-apps/skills/     Convenções de desenvolvimento usadas neste repositório
+mobile/          Aplicativo Android nativo (Kotlin + Compose, multi-módulo) — banco SQLite local
+legacy/hub/      Apps Script: portal de entrada dos apps web
+legacy/finance/  Apps Script: ganhos, despesas, reservas e projeções
+legacy/tasks/    Apps Script: tarefas pessoais e da casa
+legacy/skills/   Convenções de desenvolvimento usadas neste repositório
 ```
 
 ## Qual usar
 
-| | `mobile/` | `apps/` |
+| | `mobile/` | `legacy/` |
 | --- | --- | --- |
 | Onde os dados ficam | SQLite no aparelho | Google Sheets |
 | Precisa de internet | Não | Sim |
 | Sincroniza entre aparelhos | Não | Sim, via Sheets |
 | Interface | Nativa, offline | Navegador |
 
-As regras de negócio são as mesmas: `mobile/src/domain/` é o porte direto de `apps/finance/Code.gs` e `apps/tasks/Code.gs`, com os testes em `mobile/tests/domain.test.js` verificando recorrência, aporte tudo-ou-nada e projeção.
+As regras de negócio são as mesmas: `mobile/core/domain/` é o porte direto de `legacy/finance/Code.gs` e `legacy/tasks/Code.gs`, com os testes em `mobile/core/domain/src/test/` verificando recorrência, aporte tudo-ou-nada e projeção.
 
-**Não há sincronização automática entre os dois.** A ponte é CSV: exporte uma aba da planilha e importe em **Ajustes → Importar das planilhas** no app. O `ID` é preservado, então reimportar não duplica.
+**Não há sincronização automática entre os dois.** A ponte é CSV: exporte uma aba da planilha e importe em **Ajustes → Escolher arquivo CSV** no app. O `ID` é preservado, então reimportar não duplica.
 
 ## Mobile
 
-```sh
+Requer o JDK do Android Studio (JBR 21) e o Android SDK 37.
+
+```powershell
 cd mobile
-npm install
-npm start
+.\gradlew.bat assembleDebug
+.\gradlew.bat :core:domain:testDebugUnitTest
 ```
 
-Detalhes de arquitetura, camadas, regras preservadas e limites: [`mobile/README.md`](mobile/README.md).
+O APK sai em `mobile/app/build/outputs/apk/debug/app-debug.apk`. Arquitetura, módulos, regras preservadas e limites: [`mobile/README.md`](mobile/README.md).
 
-Verificação:
-
-```sh
-cd mobile
-npm run typecheck
-npm test
-```
+> A versão anterior (React Native/Expo) está no histórico do Git, antes desta troca.
 
 ## Apps Script
 
-Cada pasta em `apps/` corresponde a **um** projeto do Apps Script e contém exatamente três arquivos:
+Cada pasta em `legacy/` corresponde a **um** projeto do Apps Script e contém exatamente três arquivos:
 
 | Arquivo | Papel |
 | --- | --- |

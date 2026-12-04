@@ -1,0 +1,19 @@
+<!-- Quatro blocos: finanças, agenda, tarefas e notas reunidos num hub. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M38,36h12a4,4 0,0 1,4 4v12h-16a4,4 0,0 1,-4 -4v-8a4,4 0,0 1,4 -4z" />
+    <path
+        android:fillColor="#B3FFFFFF"
+        android:pathData="M58,36h12a4,4 0,0 1,4 4v8a4,4 0,0 1,-4 4h-16v-12a4,4 0,0 1,4 -4z" />
+    <path
+        android:fillColor="#B3FFFFFF"
+        android:pathData="M34,60a4,4 0,0 1,4 -4h16v12a4,4 0,0 1,-4 4h-12a4,4 0,0 1,-4 -4z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,56h16a4,4 0,0 1,4 4v8a4,4 0,0 1,-4 4h-12a4,4 0,0 1,-4 -4z" />
+</vector>

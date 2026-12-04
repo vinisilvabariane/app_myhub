@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="myhub_paper">#FFF4F3FB</color>
+    <color name="myhub_brand">#FF7857F2</color>
+
+    <style name="Theme.MyHub" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/myhub_paper</item>
+        <item name="android:colorBackground">@color/myhub_paper</item>
+        <item name="android:colorAccent">@color/myhub_brand</item>
+    </style>
+</resources>

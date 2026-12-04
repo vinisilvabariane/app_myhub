@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">My Hub</string>
+    <string name="reminder_channel">Lembretes da agenda</string>
+</resources>
