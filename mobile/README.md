@@ -1,7 +1,7 @@
 # My Hub (Android nativo)
 
-Recriação do **My Hub** (antes React Native/Expo em `../app_myhub/mobile`) em Kotlin + Jetpack Compose,
-seguindo a estrutura multi-módulo do `../template`. Sem servidor, sem login, sem rede: os dados vivem
+Recriação do **My Hub** (antes React Native/Expo, ainda no histórico do Git) em Kotlin + Jetpack Compose,
+com estrutura multi-módulo. Sem servidor, sem login, sem rede: os dados vivem
 num banco **SQLite** local (`myhub.db`, via `SQLiteOpenHelper` — sem Room, sem dependência extra).
 
 ## Módulos
